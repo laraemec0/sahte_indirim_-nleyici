@@ -1,0 +1,11 @@
+flask>=3.0
+sqlalchemy>=2.0
+pandas>=2.0
+numpy>=1.24
+scikit-learn>=1.3
+beautifulsoup4>=4.12
+requests>=2.31
+pytest>=7.0
+# İsteğe bağlı:
+# selenium>=4.15      # JavaScript ile fiyat yükleyen siteler için
+# kagglehub>=0.2      # Kaggle veri setini kodla indirmek için

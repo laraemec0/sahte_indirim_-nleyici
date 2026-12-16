@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block icerik %}
+<h1>İndirim kontrol et</h1>
+<div class="iki-sutun">
+  <section class="panel">
+    <h2>1) Fiyat geçmişiyle hızlı kontrol</h2>
+    <p class="soluk">Ürünün son günlerdeki fiyatlarını (eskiden yeniye, her satıra ya da virgülle bir fiyat) ve bugünkü kampanyayı girin.</p>
+    <form method="post" class="dikey">
+      <input type="hidden" name="tur" value="manuel">
+      <label>Geçmiş günlük fiyatlar (eskiden yeniye)
+        <textarea name="gecmis" rows="6" placeholder="800&#10;800&#10;820&#10;1200&#10;1200">{{ form.get('gecmis', '') }}</textarea></label>
+      <label>Bugünkü satış fiyatı <input name="fiyat" type="number" step="0.01" required value="{{ form.get('fiyat', '') }}"></label>
+      <label>Üstü çizili fiyat <input name="liste" type="number" step="0.01" required value="{{ form.get('liste', '') }}"></label>
+      <label>İndirim tarihi <input name="tarih" type="date" value="{{ form.get('tarih', '') }}"></label>
+      <label class="yatay"><input type="checkbox" name="cabuk" {% if form.get('cabuk') %}checked{% endif %}> Çabuk bozulan ürün (meyve-sebze)</label>
+      <button>Kontrol et</button>
+    </form>
+  </section>
+  <section class="panel">
+    {% if sonuc %}
+      <h2>Sonuç</h2>
+      <span class="rozet {{ sonuc.karar }} buyuk">{{ KARAR[sonuc.karar] }}</span>
+      <p>Şüphe skoru <b>{{ '%.0f'|format(sonuc.skor) }}</b>/100</p>
+      <table class="kucuk">
+        <tr><td>İddia edilen indirim</td><td class="sag">%{{ '%.1f'|format(sonuc.iddia_oran or 0) }}</td></tr>
+        <tr><td>Yasal referans fiyat {% if sonuc.pencere_gun %}(son {{ sonuc.pencere_gun }} gün){% else %}(bir önceki fiyat){% endif %}</td><td class="sag">{{ sonuc.referans_fiyat|para }}</td></tr>
+        <tr><td>Gerçek indirim</td><td class="sag">{% if sonuc.gercek_oran is not none %}%{{ '%.1f'|format(sonuc.gercek_oran) }}{% else %}-{% endif %}</td></tr>
+      </table>
+      {% if sonuc.kurallar %}<ul class="gerekce">{% for k in sonuc.kurallar %}<li><b>{{ k.kod }} · {{ k.ad }}</b><br>{{ k.aciklama }}</li>{% endfor %}</ul>{% endif %}
+    {% else %}
+      <h2>2) Ürün sayfasını takibe al</h2>
+      <p class="soluk">Sayfadaki standart ürün verisinden (JSON-LD / meta etiketleri) fiyatı okur. robots.txt'ye uyar. Geçmiş biriktirmek için her gün tekrar çalıştırın: <code>python -m dedektif takip URL</code></p>
+      <form method="post" class="dikey">
+        <input type="hidden" name="tur" value="url">
+        <label>Ürün URL'si <input name="url" type="url" required placeholder="https://…"></label>
+        <button>Kazı ve takibe al</button>
+      </form>
+    {% endif %}
+  </section>
+</div>
+<section class="panel">
+  <h2>3) CSV dosyası yükle (Kaggle / toplu veri)</h2>
+  <p class="soluk">Amazon Sales Dataset biçimindeki (<code>product_id, product_name, category, discounted_price, actual_price</code>) bir CSV dosyasını yükleyip doğrudan analiz edebilirsiniz.</p>
+  <form method="post" enctype="multipart/form-data" class="filtre">
+    <input type="hidden" name="tur" value="csv">
+    <input type="file" name="dosya" accept=".csv" required>
+    <label class="yatay"><input type="checkbox" name="simule_et" checked> 90 günlük geçmiş simüle et</label>
+    <button>CSV Yükle ve Analiz Et</button>
+  </form>
+</section>
+{% endblock %}

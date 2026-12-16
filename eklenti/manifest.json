@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "İndirim Dedektifi",
+  "version": "1.0.0",
+  "description": "E-ticaret ürün sayfalarındaki üstü çizili indirimleri İndirim Dedektifi API'si ile anlık denetler.",
+  "permissions": ["activeTab", "storage"],
+  "host_permissions": ["http://127.0.0.1:5000/*", "http://localhost:5000/*"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "İndirim Dedektifi"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

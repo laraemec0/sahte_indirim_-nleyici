@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block baslik %}{{ u.ad[:60] }} · İndirim Dedektifi{% endblock %}
+{% block icerik %}
+<p><a href="{{ url_for('anasayfa') }}">← Panele dön</a></p>
+<h1>{{ u.ad }}</h1>
+<p class="soluk">{{ u.kategori }} · Ürün kodu {{ u.dis_kimlik }}{% if u.url %} · <a href="{{ u.url }}" target="_blank" rel="noopener">ürün sayfası</a>{% endif %}
+{% if u.senaryo %} · <span title="Yalnızca simülasyonda bilinen gerçek durum">simülasyon senaryosu: <code>{{ u.senaryo }}</code></span>{% endif %}</p>
+
+<section class="karar-kutu {{ son.karar }}">
+  <div>
+    <span class="rozet {{ son.karar }} buyuk">{{ KARAR[son.karar] }}</span>
+    <div class="skor">Şüphe skoru <b>{{ '%.0f'|format(son.skor) }}</b>/100</div>
+  </div>
+  <div class="rakamlar">
+    <div><span>Bugünkü fiyat</span><b>{{ son.fiyat|para(u.para_birimi) }}</b></div>
+    <div><span>Üstü çizili fiyat</span><b class="cizili">{{ son.liste_fiyati|para(u.para_birimi) }}</b></div>
+    <div><span>Yasal referans fiyat{% if son.pencere_gun %} ({{ son.pencere_gun }} gün){% endif %}</span><b>{{ son.referans_fiyat|para(u.para_birimi) }}</b></div>
+    <div><span>İddia edilen / gerçek indirim</span><b>{% if son.iddia_oran is not none %}%{{ '%.0f'|format(son.iddia_oran) }}{% else %}-{% endif %} / {% if son.gercek_oran is not none %}%{{ '%.0f'|format(son.gercek_oran) }}{% else %}-{% endif %}</b></div>
+  </div>
+</section>
+
+{% if kurallar %}
+<section class="panel">
+  <h2>Neden?</h2>
+  <ul class="gerekce">
+  {% for k in kurallar %}<li><b>{{ k.kod }} · {{ k.ad }} (+{{ '%.0f'|format(k.puan) }})</b><br>{{ k.aciklama }}</li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="panel">
+  <h2>Fiyat geçmişi</h2>
+  <canvas id="fiyatGrafik" height="110"></canvas>
+  <p class="soluk">Kırmızı noktalar, sistemin "sahte" dediği günlerdir. {{ indirim_gun }} indirimli günün {{ sahte_gun }}'i sahte bulundu.</p>
+</section>
+
+<div class="iki-sutun">
+  <section class="panel">
+    <h2>Trend analizi</h2>
+    <p><b>{{ trend.yorum }}</b></p>
+    <table class="kucuk">
+      <tr><td>7 günlük ortalama</td><td class="sag">{{ trend.ort7|para(u.para_birimi) }}</td></tr>
+      <tr><td>30 günlük ortalama</td><td class="sag">{{ trend.ort30|para(u.para_birimi) }}</td></tr>
+      <tr><td>90 gün en düşük / en yüksek</td><td class="sag">{{ trend.min90|para(u.para_birimi) }} / {{ trend.max90|para(u.para_birimi) }}</td></tr>
+      <tr><td>30 günlük eğim (günlük)</td><td class="sag">%{{ '%.2f'|format(trend.egim30_yuzde) }}</td></tr>
+      <tr><td>Oynaklık (değişim katsayısı)</td><td class="sag">{{ '%.3f'|format(trend.oynaklik) }}</td></tr>
+      {% if u.ml_aykirilik is not none %}<tr><td title="Isolation Forest, kategoriye göre sıra dışı indirim">ML aykırılık skoru</td><td class="sag">{{ '%.2f'|format(u.ml_aykirilik) }}</td></tr>{% endif %}
+      {% if u.ts_ml_aykirilik is not none %}<tr><td title="Fiyat serisi özniteliklerinden hesaplanan Isolation Forest skoru">Zaman serisi ML skoru</td><td class="sag">{{ '%.2f'|format(u.ts_ml_aykirilik) }}</td></tr>{% endif %}
+    </table>
+  </section>
+  <section class="panel">
+    <h2>Bu ürün için uyarı al</h2>
+    <form method="post" action="{{ url_for('uyarilar') }}" class="dikey">
+      <input type="hidden" name="urun_id" value="{{ u.id }}">
+      <label>E-posta <input name="eposta" type="email" required></label>
+      <label>Hedef fiyat (isteğe bağlı) <input name="hedef_fiyat" type="number" step="0.01"></label>
+      <label>Sahte indirim skoru eşiği <input name="min_skor" type="number" value="60" min="0" max="100"></label>
+      <button>Abone ol</button>
+    </form>
+    {% if uyarilar %}<h3>Bu ürünün uyarıları</h3><ul>{% for a in uyarilar[:5] %}<li>{{ a.tarih.strftime('%d.%m.%Y') }} · {{ a.tur }}</li>{% endfor %}</ul>{% endif %}
+  </section>
+</div>
+{% endblock %}
+{% block betik %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const g = {{ grafik|tojson }};
+if (window.Chart) {
+  new Chart(document.getElementById('fiyatGrafik'), {
+    type: 'line',
+    data: {
+      labels: g.tarihler,
+      datasets: [
+        { label: 'Satış fiyatı', data: g.fiyat, borderColor: '#1d4ed8', borderWidth: 2, tension: 0,
+          pointRadius: g.karar.map(k => k === 'sahte' ? 3 : 0), pointBackgroundColor: '#b91c1c', pointBorderColor: '#b91c1c' },
+        { label: 'Üstü çizili fiyat', data: g.liste, borderColor: '#9ca3af', borderDash: [6, 4], borderWidth: 1.5, pointRadius: 0, spanGaps: false },
+        { label: 'Yasal referans fiyat', data: g.referans, borderColor: '#15803d', borderWidth: 1.5, pointRadius: 0, stepped: true }
+      ]
+    },
+    options: { interaction: { mode: 'index', intersect: false },
+               plugins: { legend: { labels: { boxHeight: 2, boxWidth: 24 } } },
+               scales: { y: { beginAtZero: false } } }
+  });
+}
+</script>
+{% endblock %}

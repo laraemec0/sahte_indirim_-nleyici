@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <title>İndirim Dedektifi</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <strong>🔎 İndirim Dedektifi</strong>
+    <span id="durum" class="soluk">Hazır</span>
+  </header>
+  <section class="kutu">
+    <div id="urunAd" class="urun-ad">Sayfa okunuyor…</div>
+    <div class="satir">
+      <span>Satış: <b id="fiyat">-</b></span>
+      <span>Üstü çizili: <b id="liste" class="cizili">-</b></span>
+    </div>
+    <div class="butonlar">
+      <button id="takipBtn">Takibe Al & Analiz Et</button>
+      <button id="kontrolBtn" class="ikincil">Anlık Kontrol</button>
+    </div>
+  </section>
+  <section id="sonucKutu" class="kutu gizli">
+    <div class="satir">
+      <span id="rozet" class="rozet">-</span>
+      <span>Skor: <b id="skor">0</b>/100</span>
+    </div>
+    <ul id="kurallar"></ul>
+  </section>
+  <script src="popup.js"></script>
+</body>
+</html>

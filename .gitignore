@@ -1,0 +1,33 @@
+# Python & sanal ortam
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# Test & önbellek
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Veritabanı ve çalışma zamanı dosyaları (otomatik oluşur)
+*.db
+*.sqlite
+*.sqlite3
+data/giden_kutusu/
+data/yuklenen.csv
+data/amazon.csv
+
+# Ortam değişkenleri ve gizli anahtarlar
+.env
+.env.*
+
+# IDE ve işletim sistemi dosyaları
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

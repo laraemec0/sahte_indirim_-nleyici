@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block icerik %}
+<h1>Uyarılar</h1>
+<div class="iki-sutun">
+  <section class="panel">
+    <h2>Tüm ürünler için abone ol</h2>
+    <form method="post" class="dikey">
+      <label>E-posta <input name="eposta" type="email" required></label>
+      <label>Şüphe skoru eşiği <input name="min_skor" type="number" value="60" min="0" max="100"></label>
+      <button>Abone ol</button>
+    </form>
+    <p class="soluk">SMTP ayarlı değilse bildirimler <code>data/giden_kutusu/</code> klasörüne dosya olarak yazılır.</p>
+  </section>
+  <section class="panel">
+    <h2>Aboneler ({{ aboneler|length }})</h2>
+    <ul class="aboneler-liste">{% for a in aboneler %}<li><span>{{ a.eposta }} · {% if a.urun_id %}ürün #{{ a.urun_id }}{% else %}tüm ürünler{% endif %} · eşik {{ '%.0f'|format(a.min_skor) }}{% if a.hedef_fiyat %} · hedef {{ a.hedef_fiyat|para }}{% endif %}</span><form method="post" action="{{ url_for('abonelik_sil', abonelik_id=a.id) }}" class="satir-ici"><button type="submit" class="sil-btn">Sil</button></form></li>{% else %}<li class="soluk">Henüz abone yok.</li>{% endfor %}</ul>
+  </section>
+</div>
+<section class="panel">
+  <table>
+    <thead><tr><th>Tarih</th><th>Tür</th><th>Ürün</th><th>Mesaj</th><th>Gönderildi</th></tr></thead>
+    <tbody>
+    {% for a, u in liste %}
+      <tr><td>{{ a.tarih.strftime('%d.%m.%Y') }}</td><td><span class="rozet {{ 'sahte' if a.tur == 'sahte_indirim' else 'supheli' }}">{{ a.tur.replace('_', ' ') }}</span></td>
+          <td><a href="{{ url_for('urun_detay', urun_id=u.id) }}">{{ u.ad[:50] }}</a></td><td class="mesaj">{{ a.mesaj }}</td><td>{{ 'Evet' if a.gonderildi else 'Hayır' }}</td></tr>
+    {% else %}<tr><td colspan="5" class="soluk">Uyarı yok.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

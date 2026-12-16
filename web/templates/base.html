@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block baslik %}İndirim Dedektifi{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='stil.css') }}">
+</head>
+<body>
+<header class="ust">
+  <a class="logo" href="{{ url_for('anasayfa') }}">🔎 İndirim Dedektifi</a>
+  <nav>
+    <a href="{{ url_for('anasayfa') }}">Panel</a>
+    <a href="{{ url_for('kontrol') }}">İndirim Kontrol Et</a>
+    <a href="{{ url_for('uyarilar') }}">Uyarılar</a>
+    <a href="{{ url_for('raporlar') }}">Raporlar</a>
+  </nav>
+</header>
+<main>
+  {% with mesajlar = get_flashed_messages() %}
+    {% for m in mesajlar %}<div class="bilgi">{{ m }}</div>{% endfor %}
+  {% endwith %}
+  {% block icerik %}{% endblock %}
+</main>
+<footer>Python Programlama Dersi projesi · Lara Emeç & Nuray Naz Savaş · Referans fiyat kuralı: 01.08.2026'dan itibaren son 10 gün, öncesinde son 30 gün</footer>
+{% block betik %}{% endblock %}
+</body>
+</html>

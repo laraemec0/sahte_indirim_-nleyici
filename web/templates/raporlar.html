@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block baslik %}Raporlar · İndirim Dedektifi{% endblock %}
+{% block icerik %}
+<div class="rapor-ust">
+  <h1>Analiz Raporları</h1>
+  <form method="post" action="{{ url_for('rapor_olustur') }}">
+    <button type="submit">Yeni Rapor Oluştur</button>
+  </form>
+</div>
+<div class="iki-sutun">
+  <section class="panel">
+    <h2>Oluşturulan raporlar ({{ raporlar|length }})</h2>
+    <ul class="aboneler-liste">
+    {% for r in raporlar %}
+      <li>
+        <span>
+          <a href="{{ url_for('raporlar', dosya=r.ad) }}"><b>{{ r.ad }}</b></a>
+          <span class="soluk">· {{ r.tarih }} · {{ r.boyut_kb }} KB</span>
+        </span>
+        <a href="{{ url_for('raporlar', dosya=r.ad, indir=1) }}">İndir</a>
+      </li>
+    {% else %}
+      <li class="soluk">Henüz rapor oluşturulmamış.</li>
+    {% endfor %}
+    </ul>
+  </section>
+  <section class="panel">
+    {% if secili %}
+      <div class="rapor-ust">
+        <h2>{{ secili }}</h2>
+        <a href="{{ url_for('raporlar', dosya=secili, indir=1) }}">Markdown İndir</a>
+      </div>
+      <pre class="rapor-icerik">{{ icerik }}</pre>
+    {% else %}
+      <p class="soluk">Görüntülemek için bir rapor seçin veya yeni rapor oluşturun.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

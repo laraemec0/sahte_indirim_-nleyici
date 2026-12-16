@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block icerik %}
+<section class="kartlar">
+  <div class="kart"><span>Ürün</span><b>{{ ozet.urun_sayisi or 0 }}</b></div>
+  <div class="kart sahte"><span>Sahte indirim</span><b>{{ ozet.karar_kod.sahte if ozet.karar_kod and ozet.karar_kod.sahte else 0 }}</b></div>
+  <div class="kart supheli"><span>Şüpheli</span><b>{{ ozet.karar_kod.supheli if ozet.karar_kod and ozet.karar_kod.supheli else 0 }}</b></div>
+  <div class="kart gercek"><span>Gerçek indirim</span><b>{{ ozet.karar_kod.gercek if ozet.karar_kod and ozet.karar_kod.gercek else 0 }}</b></div>
+  <div class="kart"><span>Uyarı</span><b>{{ ozet.uyari_sayisi or 0 }}</b></div>
+</section>
+
+{% if not ozet.urun_sayisi %}
+<div class="bilgi">Veritabanı boş. Terminalde <code>python -m dedektif kur</code> komutunu çalıştırın.</div>
+{% endif %}
+
+<div class="iki-sutun">
+  <section class="panel">
+    <h2>Kategorilere göre şüpheli + sahte oranı</h2>
+    <canvas id="kategoriGrafik" height="200"></canvas>
+  </section>
+  <section class="panel">
+    <h2>Tespit başarısı</h2>
+    {% if performans %}
+      <p class="soluk">Simülasyondaki gerçek etiketlere göre, indirimli {{ performans.gozlem }} ürün-gün.</p>
+      <table class="kucuk">
+        <tr><th>Pozitif karar</th><th>Precision</th><th>Recall</th><th>F1</th></tr>
+        <tr><td>Sahte</td><td>{{ '%.3f'|format(performans.esik_sahte.precision) }}</td><td>{{ '%.3f'|format(performans.esik_sahte.recall) }}</td><td>{{ '%.3f'|format(performans.esik_sahte.f1) }}</td></tr>
+        <tr><td>Sahte + Şüpheli</td><td>{{ '%.3f'|format(performans.esik_sahte_veya_supheli.precision) }}</td><td>{{ '%.3f'|format(performans.esik_sahte_veya_supheli.recall) }}</td><td>{{ '%.3f'|format(performans.esik_sahte_veya_supheli.f1) }}</td></tr>
+        <tr><td>İlk 30 gün hariç</td><td>{{ '%.3f'|format(performans.olgun.precision) }}</td><td>{{ '%.3f'|format(performans.olgun.recall) }}</td><td>{{ '%.3f'|format(performans.olgun.f1) }}</td></tr>
+      </table>
+    {% else %}
+      <p class="soluk">Etiketli (simülasyon) veri olmadığı için ölçülemiyor.</p>
+    {% endif %}
+    {% if ozet.kural_tetiklenme %}
+    <h3>Kuralların tetiklenme sayısı</h3>
+    <ul class="kurallar-ozet">{% for k, v in ozet.kural_tetiklenme.items() %}<li>{{ k }} <b>{{ v }}</b></li>{% endfor %}</ul>
+    {% endif %}
+  </section>
+</div>
+
+<section class="panel">
+  <form class="filtre" method="get">
+    <input name="q" placeholder="Ürün ara…" value="{{ secili.q or '' }}">
+    <select name="karar"><option value="">Tüm kararlar</option>
+      {% for k, v in KARAR.items() %}<option value="{{ k }}" {% if secili.karar == k %}selected{% endif %}>{{ v }}</option>{% endfor %}
+    </select>
+    <select name="kategori"><option value="">Tüm kategoriler</option>
+      {% for k in kategoriler %}<option {% if secili.kategori == k %}selected{% endif %}>{{ k }}</option>{% endfor %}
+    </select>
+    <button>Filtrele</button>
+    <span class="soluk">{{ toplam }} ürün</span>
+  </form>
+  <table>
+    <thead><tr><th>Ürün</th><th>Kategori</th><th class="sag">Fiyat</th><th class="sag">Üstü çizili</th><th class="sag">İddia</th><th class="sag">Gerçek</th><th>Karar</th><th class="sag">Skor</th><th class="sag" title="Isolation Forest aykırılık skoru (Kaggle anlık verisi)">ML</th></tr></thead>
+    <tbody>
+    {% for u, d in satirlar %}
+      <tr>
+        <td><a href="{{ url_for('urun_detay', urun_id=u.id) }}">{{ u.ad[:70] }}</a></td>
+        <td>{{ u.kategori }}</td>
+        <td class="sag">{{ d.fiyat|para(u.para_birimi) }}</td>
+        <td class="sag cizili">{{ d.liste_fiyati|para(u.para_birimi) }}</td>
+        <td class="sag">{% if d.iddia_oran is not none %}%{{ '%.0f'|format(d.iddia_oran) }}{% else %}-{% endif %}</td>
+        <td class="sag">{% if d.gercek_oran is not none %}%{{ '%.0f'|format(d.gercek_oran) }}{% else %}-{% endif %}</td>
+        <td><span class="rozet {{ d.karar }}">{{ KARAR[d.karar] }}</span></td>
+        <td class="sag">{{ '%.0f'|format(d.skor) }}</td>
+        <td class="sag">{{ '%.2f'|format(u.ml_aykirilik) if u.ml_aykirilik is not none else '-' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if sayfa_sayisi > 1 %}
+  <div class="sayfalama">
+    {% if sayfa > 1 %}<a href="{{ url_for('anasayfa', sayfa=sayfa - 1, **secili) }}">← Önceki</a>{% endif %}
+    <span>Sayfa {{ sayfa }} / {{ sayfa_sayisi }}</span>
+    {% if sayfa < sayfa_sayisi %}<a href="{{ url_for('anasayfa', sayfa=sayfa + 1, **secili) }}">Sonraki →</a>{% endif %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
+{% block betik %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const kat = {{ (ozet.kategori or [])|tojson }};
+if (window.Chart && kat.length) {
+  new Chart(document.getElementById('kategoriGrafik'), {
+    type: 'bar',
+    data: { labels: kat.map(k => k.kategori),
+            datasets: [{ label: 'Şüpheli + sahte (%)', data: kat.map(k => k.oran), backgroundColor: '#c2410c' }] },
+    options: { indexAxis: 'y', plugins: { legend: { display: false } },
+               scales: { x: { min: 0, max: 100, ticks: { callback: v => '%' + v } } } }
+  });
+}
+</script>
+{% endblock %}

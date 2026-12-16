@@ -1,0 +1,156 @@
+product_id,product_name,category,discounted_price,actual_price,discount_percentage,rating,rating_count,about_product,product_link
+B0ORNEK0000,Lego Uyumlu Set Model 125,Toys&Games|Alt Kategori,"₺1.710,00","₺2.280,00",25%,3.6,"48,270",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0000
+B0ORNEK0001,"4K Smart TV 55"" Model 858",Electronics|Alt Kategori,"₺30.400,00","₺35.770,00",15%,4.1,"2,087",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0001
+B0ORNEK0002,Kablosuz Kulaklık Model 323,Electronics|Alt Kategori,"₺8.930,00","₺9.920,00",10%,4.1,"46,930",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0002
+B0ORNEK0003,Puzzle 1000 Parça Model 658,Toys&Games|Alt Kategori,"₺550,00","₺1.370,00",60%,4.1,"53,051",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0003
+B0ORNEK0004,"Tablet 10"" Model 925",Electronics|Alt Kategori,"₺3.530,00","₺7.060,00",50%,3.7,"10,194",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0004
+B0ORNEK0005,USB Hub Model 444,Computers&Accessories|Alt Kategori,"₺380,00","₺750,00",50%,3.4,"55,546",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0005
+B0ORNEK0006,Blender Seti Model 370,Home&Kitchen|Alt Kategori,"₺3.900,00","₺9.760,00",60%,4.1,"24,812",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0006
+B0ORNEK0007,Akıllı Telefon Kılıfı Model 400,Electronics|Alt Kategori,"₺19.990,00","₺33.310,00",40%,4.1,"46,179",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0007
+B0ORNEK0008,Kablosuz Kulaklık Model 777,Electronics|Alt Kategori,"₺6.810,00","₺9.730,00",30%,4.8,"56,059",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0008
+B0ORNEK0009,USB Hub Model 203,Computers&Accessories|Alt Kategori,"₺950,00","₺2.370,00",60%,4.2,"23,914",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0009
+B0ORNEK0010,USB-C Kablo Model 463,Computers&Accessories|Alt Kategori,"₺970,00","₺1.380,00",30%,4.3,"44,801",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0010
+B0ORNEK0011,Lego Uyumlu Set Model 723,Toys&Games|Alt Kategori,"₺590,00","₺1.980,00",70%,4.4,"10,713",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0011
+B0ORNEK0012,Not Kağıdı Model 376,OfficeProducts|Alt Kategori,"₺240,00","₺790,00",70%,3.6,"21,257",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0012
+B0ORNEK0013,Akıllı Saat Model 941,Electronics|Alt Kategori,"₺1.240,00","₺2.060,00",40%,3.8,"4,342",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0013
+B0ORNEK0014,Laptop Standı Model 997,Computers&Accessories|Alt Kategori,"₺3.260,00","₺4.350,00",25%,4.2,"25,933",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0014
+B0ORNEK0015,Kutu Oyunu Model 246,Toys&Games|Alt Kategori,"₺700,00","₺940,00",25%,4.4,"35,327",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0015
+B0ORNEK0016,Su Isıtıcı Model 698,Home&Kitchen|Alt Kategori,"₺2.680,00","₺5.370,00",50%,3.8,"9,070",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0016
+B0ORNEK0017,Tıraş Makinesi Model 193,Health&PersonalCare|Alt Kategori,"₺2.640,00","₺3.100,00",15%,3.4,"10,489",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0017
+B0ORNEK0018,Kutu Oyunu Model 710,Toys&Games|Alt Kategori,"₺190,00","₺380,00",50%,4.2,"30,679",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0018
+B0ORNEK0019,Tıraş Makinesi Model 666,Health&PersonalCare|Alt Kategori,"₺3.130,00","₺3.480,00",10%,4.3,"7,512",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0019
+B0ORNEK0020,Puzzle 1000 Parça Model 868,Toys&Games|Alt Kategori,"₺570,00","₺950,00",40%,3.4,"28,497",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0020
+B0ORNEK0021,Harici SSD 1 TB Model 103,Computers&Accessories|Alt Kategori,"₺4.010,00","₺5.730,00",30%,4.8,"49,940",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0021
+B0ORNEK0022,Laptop Standı Model 208,Computers&Accessories|Alt Kategori,"₺3.670,00","₺5.240,00",30%,4.5,"33,275",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0022
+B0ORNEK0023,Saç Kurutma Makinesi Model 256,Health&PersonalCare|Alt Kategori,"₺1.340,00","₺1.680,00",20%,4.1,"51,033",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0023
+B0ORNEK0024,Saç Kurutma Makinesi Model 713,Health&PersonalCare|Alt Kategori,"₺1.350,00","₺1.500,00",10%,3.4,"23,793",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0024
+B0ORNEK0025,Kahve Makinesi Model 159,Home&Kitchen|Alt Kategori,"₺2.710,00","₺3.190,00",15%,3.3,"31,854",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0025
+B0ORNEK0026,"Tablet 10"" Model 645",Electronics|Alt Kategori,"₺24.660,00","₺30.820,00",20%,4.3,"36,036",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0026
+B0ORNEK0027,USB-C Kablo Model 640,Computers&Accessories|Alt Kategori,"₺2.620,00","₺5.250,00",50%,4.7,"35,348",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0027
+B0ORNEK0028,Puzzle 1000 Parça Model 305,Toys&Games|Alt Kategori,"₺1.100,00","₺2.200,00",50%,4.8,"42,595",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0028
+B0ORNEK0029,Elektrikli Süpürge Model 629,Home&Kitchen|Alt Kategori,"₺4.230,00","₺5.640,00",25%,3.6,"22,161",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0029
+B0ORNEK0030,Akıllı Telefon Kılıfı Model 667,Electronics|Alt Kategori,"₺7.360,00","₺9.820,00",25%,3.2,"46,394",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0030
+B0ORNEK0031,Lego Uyumlu Set Model 334,Toys&Games|Alt Kategori,"₺350,00","₺390,00",10%,4.6,"4,648",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0031
+B0ORNEK0032,Saç Kurutma Makinesi Model 385,Health&PersonalCare|Alt Kategori,"₺2.080,00","₺2.780,00",25%,4.1,"47,410",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0032
+B0ORNEK0033,Diş Fırçası (Şarjlı) Model 584,Health&PersonalCare|Alt Kategori,"₺480,00","₺1.200,00",60%,4.5,"12,483",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0033
+B0ORNEK0034,Kablosuz Kulaklık Model 774,Electronics|Alt Kategori,"₺8.850,00","₺17.700,00",50%,3.9,"56,617",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0034
+B0ORNEK0035,Lego Uyumlu Set Model 789,Toys&Games|Alt Kategori,"₺1.730,00","₺2.030,00",15%,3.3,"47,729",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0035
+B0ORNEK0036,Ütü Model 982,Home&Kitchen|Alt Kategori,"₺1.250,00","₺1.670,00",25%,3.5,"29,405",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0036
+B0ORNEK0037,Harici SSD 1 TB Model 287,Computers&Accessories|Alt Kategori,"₺1.340,00","₺1.780,00",25%,4.6,"4,945",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0037
+B0ORNEK0038,Defter Seti Model 151,OfficeProducts|Alt Kategori,"₺160,00","₺540,00",70%,4.5,"6,117",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0038
+B0ORNEK0039,Kablosuz Mouse Model 516,Computers&Accessories|Alt Kategori,"₺2.240,00","₺2.990,00",25%,4.6,"59,147",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0039
+B0ORNEK0040,Akıllı Saat Model 488,Electronics|Alt Kategori,"₺440,00","₺880,00",50%,3.6,"51,389",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0040
+B0ORNEK0041,Masa Lambası Model 533,OfficeProducts|Alt Kategori,"₺170,00","₺570,00",70%,4.3,"31,899",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0041
+B0ORNEK0042,Kablosuz Mouse Model 403,Computers&Accessories|Alt Kategori,"₺1.280,00","₺1.420,00",10%,4.1,"35,538",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0042
+B0ORNEK0043,"4K Smart TV 55"" Model 421",Electronics|Alt Kategori,"₺1.220,00","₺3.040,00",60%,4.0,"55,888",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0043
+B0ORNEK0044,Saç Kurutma Makinesi Model 158,Health&PersonalCare|Alt Kategori,"₺3.270,00","₺3.850,00",15%,4.6,"4,495",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0044
+B0ORNEK0045,Saç Kurutma Makinesi Model 791,Health&PersonalCare|Alt Kategori,"₺1.740,00","₺3.490,00",50%,3.4,"58,350",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0045
+B0ORNEK0046,Saç Kurutma Makinesi Model 692,Health&PersonalCare|Alt Kategori,"₺2.120,00","₺2.500,00",15%,3.9,"38,256",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0046
+B0ORNEK0047,Diş Fırçası (Şarjlı) Model 423,Health&PersonalCare|Alt Kategori,"₺2.820,00","₺3.760,00",25%,4.3,"20,595",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0047
+B0ORNEK0048,USB-C Kablo Model 505,Computers&Accessories|Alt Kategori,"₺640,00","₺920,00",30%,3.9,"49,279",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0048
+B0ORNEK0049,Kablosuz Kulaklık Model 569,Electronics|Alt Kategori,"₺21.380,00","₺25.150,00",15%,3.3,"13,974",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0049
+B0ORNEK0050,Tıraş Makinesi Model 235,Health&PersonalCare|Alt Kategori,"₺3.190,00","₺3.750,00",15%,4.6,"24,222",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0050
+B0ORNEK0051,Kahve Makinesi Model 548,Home&Kitchen|Alt Kategori,"₺7.050,00","₺10.070,00",30%,4.2,"52,899",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0051
+B0ORNEK0052,Puzzle 1000 Parça Model 108,Toys&Games|Alt Kategori,"₺620,00","₺2.070,00",70%,3.7,"43,480",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0052
+B0ORNEK0053,Akıllı Saat Model 370,Electronics|Alt Kategori,"₺4.520,00","₺5.320,00",15%,4.4,"10,192",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0053
+B0ORNEK0054,Tost Makinesi Model 719,Home&Kitchen|Alt Kategori,"₺1.700,00","₺2.840,00",40%,3.5,"41,570",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0054
+B0ORNEK0055,Blender Seti Model 600,Home&Kitchen|Alt Kategori,"₺2.980,00","₺3.310,00",10%,3.3,"27,764",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0055
+B0ORNEK0056,Airfryer 5L Model 103,Home&Kitchen|Alt Kategori,"₺3.420,00","₺4.270,00",20%,4.2,"17,172",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0056
+B0ORNEK0057,Webcam 1080p Model 552,Computers&Accessories|Alt Kategori,"₺1.690,00","₺3.380,00",50%,4.1,"7,336",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0057
+B0ORNEK0058,"4K Smart TV 55"" Model 252",Electronics|Alt Kategori,"₺13.310,00","₺22.190,00",40%,4.1,"9,710",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0058
+B0ORNEK0059,Kalem Seti Model 142,OfficeProducts|Alt Kategori,"₺250,00","₺280,00",10%,4.6,"13,772",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0059
+B0ORNEK0060,Lego Uyumlu Set Model 782,Toys&Games|Alt Kategori,"₺150,00","₺490,00",70%,4.6,"26,637",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0060
+B0ORNEK0061,Diş Fırçası (Şarjlı) Model 258,Health&PersonalCare|Alt Kategori,"₺2.800,00","₺3.730,00",25%,4.6,"52,426",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0061
+B0ORNEK0062,Harici SSD 1 TB Model 125,Computers&Accessories|Alt Kategori,"₺720,00","₺1.200,00",40%,4.5,"26,987",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0062
+B0ORNEK0063,Puzzle 1000 Parça Model 930,Toys&Games|Alt Kategori,"₺710,00","₺890,00",20%,4.5,"7,089",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0063
+B0ORNEK0064,Defter Seti Model 979,OfficeProducts|Alt Kategori,"₺300,00","₺400,00",25%,4.5,"30,171",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0064
+B0ORNEK0065,Tost Makinesi Model 940,Home&Kitchen|Alt Kategori,"₺7.220,00","₺9.630,00",25%,3.6,"43,260",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0065
+B0ORNEK0066,Harici SSD 1 TB Model 436,Computers&Accessories|Alt Kategori,"₺1.510,00","₺1.780,00",15%,4.7,"18,297",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0066
+B0ORNEK0067,Su Isıtıcı Model 621,Home&Kitchen|Alt Kategori,"₺1.510,00","₺5.040,00",70%,3.7,"1,813",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0067
+B0ORNEK0068,Bluetooth Hoparlör Model 282,Electronics|Alt Kategori,"₺16.490,00","₺23.560,00",30%,3.3,"39,101",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0068
+B0ORNEK0069,Masa Lambası Model 846,OfficeProducts|Alt Kategori,"₺320,00","₺640,00",50%,4.2,"33,521",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0069
+B0ORNEK0070,Powerbank 20000 mAh Model 690,Electronics|Alt Kategori,"₺7.420,00","₺8.250,00",10%,4.3,115,Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0070
+B0ORNEK0071,Diş Fırçası (Şarjlı) Model 803,Health&PersonalCare|Alt Kategori,"₺2.220,00","₺2.960,00",25%,3.8,"4,590",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0071
+B0ORNEK0072,Kutu Oyunu Model 738,Toys&Games|Alt Kategori,"₺920,00","₺1.080,00",15%,4.4,"19,686",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0072
+B0ORNEK0073,Tıraş Makinesi Model 782,Health&PersonalCare|Alt Kategori,"₺900,00","₺1.810,00",50%,4.3,"36,338",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0073
+B0ORNEK0074,Kablosuz Mouse Model 530,Computers&Accessories|Alt Kategori,"₺2.020,00","₺4.040,00",50%,4.3,"59,171",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0074
+B0ORNEK0075,Laptop Standı Model 682,Computers&Accessories|Alt Kategori,"₺570,00","₺1.910,00",70%,4.5,"19,919",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0075
+B0ORNEK0076,Kahve Makinesi Model 540,Home&Kitchen|Alt Kategori,"₺5.710,00","₺9.510,00",40%,3.9,"28,982",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0076
+B0ORNEK0077,Lego Uyumlu Set Model 623,Toys&Games|Alt Kategori,"₺1.220,00","₺1.520,00",20%,4.3,"18,603",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0077
+B0ORNEK0078,Diş Fırçası (Şarjlı) Model 748,Health&PersonalCare|Alt Kategori,"₺2.200,00","₺2.590,00",15%,4.5,"49,231",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0078
+B0ORNEK0079,Webcam 1080p Model 417,Computers&Accessories|Alt Kategori,"₺1.100,00","₺1.460,00",25%,3.4,"3,033",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0079
+B0ORNEK0080,Harici SSD 1 TB Model 725,Computers&Accessories|Alt Kategori,"₺4.350,00","₺5.120,00",15%,3.9,"58,078",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0080
+B0ORNEK0081,Puzzle 1000 Parça Model 299,Toys&Games|Alt Kategori,"₺1.100,00","₺2.210,00",50%,4.0,"15,994",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0081
+B0ORNEK0082,Webcam 1080p Model 804,Computers&Accessories|Alt Kategori,"₺150,00","₺180,00",15%,4.4,"14,346",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0082
+B0ORNEK0083,USB Hub Model 812,Computers&Accessories|Alt Kategori,"₺2.860,00","₺3.180,00",10%,4.1,"55,601",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0083
+B0ORNEK0084,Powerbank 20000 mAh Model 236,Electronics|Alt Kategori,"₺9.670,00","₺32.220,00",70%,4.8,"39,028",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0084
+B0ORNEK0085,Ütü Model 553,Home&Kitchen|Alt Kategori,"₺2.250,00","₺7.510,00",70%,3.9,"59,436",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0085
+B0ORNEK0086,Tıraş Makinesi Model 262,Health&PersonalCare|Alt Kategori,"₺1.220,00","₺3.050,00",60%,3.9,"49,273",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0086
+B0ORNEK0087,USB Hub Model 752,Computers&Accessories|Alt Kategori,"₺530,00","₺1.770,00",70%,4.0,"15,684",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0087
+B0ORNEK0088,Elektrikli Süpürge Model 179,Home&Kitchen|Alt Kategori,"₺6.510,00","₺8.680,00",25%,3.6,"20,957",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0088
+B0ORNEK0089,Saç Kurutma Makinesi Model 241,Health&PersonalCare|Alt Kategori,"₺430,00","₺860,00",50%,4.3,"46,300",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0089
+B0ORNEK0090,Mekanik Klavye Model 524,Computers&Accessories|Alt Kategori,"₺760,00","₺2.530,00",70%,3.9,"4,085",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0090
+B0ORNEK0091,USB Hub Model 530,Computers&Accessories|Alt Kategori,"₺2.190,00","₺2.430,00",10%,4.6,"50,179",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0091
+B0ORNEK0092,Tıraş Makinesi Model 588,Health&PersonalCare|Alt Kategori,"₺190,00","₺320,00",40%,3.7,"25,563",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0092
+B0ORNEK0093,Kalem Seti Model 599,OfficeProducts|Alt Kategori,"₺100,00","₺210,00",50%,4.0,"25,489",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0093
+B0ORNEK0094,Su Isıtıcı Model 795,Home&Kitchen|Alt Kategori,"₺7.730,00","₺9.660,00",20%,4.5,"8,369",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0094
+B0ORNEK0095,Diş Fırçası (Şarjlı) Model 127,Health&PersonalCare|Alt Kategori,"₺3.290,00","₺3.660,00",10%,3.3,"28,094",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0095
+B0ORNEK0096,USB Hub Model 572,Computers&Accessories|Alt Kategori,"₺850,00","₺1.210,00",30%,3.8,"13,876",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0096
+B0ORNEK0097,Masa Lambası Model 445,OfficeProducts|Alt Kategori,"₺310,00","₺620,00",50%,3.6,"54,525",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0097
+B0ORNEK0098,Masa Lambası Model 954,OfficeProducts|Alt Kategori,"₺100,00","₺110,00",10%,4.4,"3,418",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0098
+B0ORNEK0099,Kahve Makinesi Model 765,Home&Kitchen|Alt Kategori,"₺1.080,00","₺1.200,00",10%,4.4,"16,210",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0099
+B0ORNEK0100,USB Hub Model 120,Computers&Accessories|Alt Kategori,"₺2.840,00","₺3.780,00",25%,3.4,"43,878",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0100
+B0ORNEK0101,Akıllı Telefon Kılıfı Model 323,Electronics|Alt Kategori,"₺13.320,00","₺19.030,00",30%,4.4,"11,001",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0101
+B0ORNEK0102,Diş Fırçası (Şarjlı) Model 865,Health&PersonalCare|Alt Kategori,"₺2.370,00","₺2.960,00",20%,4.7,"7,089",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0102
+B0ORNEK0103,Saç Kurutma Makinesi Model 419,Health&PersonalCare|Alt Kategori,"₺1.220,00","₺2.430,00",50%,3.8,"46,864",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0103
+B0ORNEK0104,Mekanik Klavye Model 706,Computers&Accessories|Alt Kategori,"₺3.140,00","₺4.190,00",25%,3.4,"50,630",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0104
+B0ORNEK0105,Ütü Model 800,Home&Kitchen|Alt Kategori,"₺6.260,00","₺7.360,00",15%,4.5,"37,093",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0105
+B0ORNEK0106,Bluetooth Hoparlör Model 645,Electronics|Alt Kategori,"₺10.550,00","₺17.590,00",40%,3.3,"42,442",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0106
+B0ORNEK0107,Airfryer 5L Model 969,Home&Kitchen|Alt Kategori,"₺2.110,00","₺5.270,00",60%,3.4,"23,741",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0107
+B0ORNEK0108,Kutu Oyunu Model 824,Toys&Games|Alt Kategori,"₺500,00","₺630,00",20%,4.4,"42,633",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0108
+B0ORNEK0109,Blender Seti Model 927,Home&Kitchen|Alt Kategori,"₺4.430,00","₺11.070,00",60%,3.9,"54,120",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0109
+B0ORNEK0110,Puzzle 1000 Parça Model 374,Toys&Games|Alt Kategori,"₺820,00","₺1.100,00",25%,4.5,"5,684",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0110
+B0ORNEK0111,Elektrikli Süpürge Model 349,Home&Kitchen|Alt Kategori,"₺4.560,00","₺9.110,00",50%,3.7,"32,399",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0111
+B0ORNEK0112,Kahve Makinesi Model 599,Home&Kitchen|Alt Kategori,"₺2.000,00","₺2.860,00",30%,3.7,"57,697",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0112
+B0ORNEK0113,Diş Fırçası (Şarjlı) Model 382,Health&PersonalCare|Alt Kategori,"₺710,00","₺2.360,00",70%,4.7,"5,615",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0113
+B0ORNEK0114,Webcam 1080p Model 516,Computers&Accessories|Alt Kategori,"₺2.260,00","₺3.010,00",25%,4.3,"42,334",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0114
+B0ORNEK0115,Kutu Oyunu Model 558,Toys&Games|Alt Kategori,"₺2.060,00","₺2.420,00",15%,3.7,"26,507",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0115
+B0ORNEK0116,Lego Uyumlu Set Model 413,Toys&Games|Alt Kategori,"₺1.240,00","₺2.060,00",40%,4.0,"34,799",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0116
+B0ORNEK0117,Elektrikli Süpürge Model 863,Home&Kitchen|Alt Kategori,"₺4.070,00","₺6.780,00",40%,4.3,"17,759",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0117
+B0ORNEK0118,Tost Makinesi Model 336,Home&Kitchen|Alt Kategori,"₺1.350,00","₺1.800,00",25%,3.7,"48,690",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0118
+B0ORNEK0119,Diş Fırçası (Şarjlı) Model 289,Health&PersonalCare|Alt Kategori,"₺400,00","₺1.010,00",60%,3.6,"38,644",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0119
+B0ORNEK0120,Diş Fırçası (Şarjlı) Model 389,Health&PersonalCare|Alt Kategori,"₺2.950,00","₺3.930,00",25%,3.7,"23,655",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0120
+B0ORNEK0121,USB-C Kablo Model 114,Computers&Accessories|Alt Kategori,"₺3.430,00","₺4.290,00",20%,3.6,"3,578",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0121
+B0ORNEK0122,Tıraş Makinesi Model 814,Health&PersonalCare|Alt Kategori,"₺1.520,00","₺3.790,00",60%,3.4,808,Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0122
+B0ORNEK0123,Tıraş Makinesi Model 580,Health&PersonalCare|Alt Kategori,"₺1.240,00","₺2.070,00",40%,3.5,"3,372",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0123
+B0ORNEK0124,Ütü Model 589,Home&Kitchen|Alt Kategori,"₺1.460,00","₺1.720,00",15%,3.8,"4,860",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0124
+B0ORNEK0125,Diş Fırçası (Şarjlı) Model 802,Health&PersonalCare|Alt Kategori,"₺400,00","₺500,00",20%,4.5,"19,917",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0125
+B0ORNEK0126,Akıllı Saat Model 221,Electronics|Alt Kategori,"₺11.340,00","₺22.680,00",50%,4.2,"51,826",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0126
+B0ORNEK0127,Saç Kurutma Makinesi Model 894,Health&PersonalCare|Alt Kategori,"₺890,00","₺2.230,00",60%,4.7,"19,492",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0127
+B0ORNEK0128,Tıraş Makinesi Model 412,Health&PersonalCare|Alt Kategori,"₺2.160,00","₺2.400,00",10%,4.2,"48,507",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0128
+B0ORNEK0129,"Tablet 10"" Model 312",Electronics|Alt Kategori,"₺17.720,00","₺25.320,00",30%,4.3,"10,297",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0129
+B0ORNEK0130,Kablosuz Mouse Model 665,Computers&Accessories|Alt Kategori,"₺530,00","₺590,00",10%,3.9,"45,183",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0130
+B0ORNEK0131,Tıraş Makinesi Model 398,Health&PersonalCare|Alt Kategori,"₺290,00","₺420,00",30%,4.3,"46,075",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0131
+B0ORNEK0132,Defter Seti Model 803,OfficeProducts|Alt Kategori,"₺160,00","₺230,00",30%,4.5,"40,968",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0132
+B0ORNEK0133,Diş Fırçası (Şarjlı) Model 923,Health&PersonalCare|Alt Kategori,"₺1.880,00","₺3.750,00",50%,3.4,"14,738",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0133
+B0ORNEK0134,Lego Uyumlu Set Model 372,Toys&Games|Alt Kategori,"₺2.130,00","₺2.510,00",15%,3.3,"51,950",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0134
+B0ORNEK0135,Blender Seti Model 866,Home&Kitchen|Alt Kategori,"₺6.970,00","₺9.960,00",30%,3.9,"30,721",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0135
+B0ORNEK0136,Kutu Oyunu Model 816,Toys&Games|Alt Kategori,"₺930,00","₺1.330,00",30%,4.0,"32,366",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0136
+B0ORNEK0137,Defter Seti Model 712,OfficeProducts|Alt Kategori,"₺40,00","₺80,00",50%,4.4,"39,569",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0137
+B0ORNEK0138,Airfryer 5L Model 193,Home&Kitchen|Alt Kategori,"₺2.750,00","₺3.060,00",10%,4.8,"44,063",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0138
+B0ORNEK0139,Blender Seti Model 141,Home&Kitchen|Alt Kategori,"₺7.400,00","₺9.250,00",20%,4.0,"42,702",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0139
+B0ORNEK0140,Masa Lambası Model 285,OfficeProducts|Alt Kategori,"₺400,00","₺800,00",50%,4.2,"32,230",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0140
+B0ORNEK0141,Powerbank 20000 mAh Model 456,Electronics|Alt Kategori,"₺10.090,00","₺16.810,00",40%,4.3,"56,217",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0141
+B0ORNEK0142,USB-C Kablo Model 521,Computers&Accessories|Alt Kategori,"₺2.950,00","₺4.210,00",30%,4.3,"26,249",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0142
+B0ORNEK0143,Saç Kurutma Makinesi Model 565,Health&PersonalCare|Alt Kategori,"₺440,00","₺630,00",30%,3.7,"50,634",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0143
+B0ORNEK0144,Defter Seti Model 773,OfficeProducts|Alt Kategori,"₺280,00","₺700,00",60%,3.9,"12,298",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0144
+B0ORNEK0145,Tıraş Makinesi Model 737,Health&PersonalCare|Alt Kategori,"₺1.240,00","₺3.100,00",60%,4.4,"13,345",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0145
+B0ORNEK0146,Blender Seti Model 234,Home&Kitchen|Alt Kategori,"₺4.460,00","₺11.160,00",60%,4.6,"31,771",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0146
+B0ORNEK0147,Kablosuz Kulaklık Model 745,Electronics|Alt Kategori,"₺18.500,00","₺24.670,00",25%,4.3,"20,370",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0147
+B0ORNEK0148,Saç Kurutma Makinesi Model 665,Health&PersonalCare|Alt Kategori,"₺1.360,00","₺1.810,00",25%,4.8,"59,834",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0148
+B0ORNEK0149,Powerbank 20000 mAh Model 220,Electronics|Alt Kategori,"₺20.950,00","₺26.190,00",20%,4.0,"46,968",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0149
+B0ORNEK0000,Lego Uyumlu Set Model 125,Toys&Games|Alt Kategori,"₺1.710,00","₺2.280,00",25%,3.6,"48,270",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0000
+B0HATA0001,"4K Smart TV 55"" Model 858",Electronics|Alt Kategori,,"₺35.770,00",15%,4.1,"2,087",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0001
+B0HATA0002,Kablosuz Kulaklık Model 323,Electronics|Alt Kategori,"₺8.930,00","₺9.920,00",10%,|,"46,930",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0002
+B0HATA0003,Puzzle 1000 Parça Model 658,Toys&Games|Alt Kategori,"₺9.999,00","₺999,00",60%,4.1,"53,051",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0003
+B0HATA0004,"Tablet 10"" Model 925",Electronics|Alt Kategori,"₺3.530,00","₺0,00",50%,3.7,"10,194",Örnek (sentetik) ürün açıklaması,https://www.example.com/urun/B0ORNEK0004
