@@ -9,6 +9,24 @@ import os
 from datetime import date
 from pathlib import Path
 
+
+def _env_dosyasi_yukle(env_dosyasi: Path | None = None):
+    """Calistirma icin .env kullan. Ortam degiskenleri .env'deki degerlerden onceliklidir."""
+    env_dosyasi = env_dosyasi or Path(__file__).resolve().parent.parent / ".env"
+    if not env_dosyasi.is_file():
+        return
+    for satir in env_dosyasi.read_text(encoding="utf-8-sig").splitlines():
+        satir = satir.strip()
+        if not satir or satir.startswith("#") or "=" not in satir:
+            continue
+        ad, deger = satir.split("=", 1)
+        ad = ad.strip()
+        if ad and not os.environ.get(ad):
+            os.environ[ad] = deger.strip().strip("\"").strip("'")
+
+
+_env_dosyasi_yukle()
+
 # --- Dizinler -------------------------------------------------------------
 PROJE_DIZINI = Path(__file__).resolve().parent.parent
 VERI_DIZINI = PROJE_DIZINI / "data"
@@ -55,6 +73,8 @@ SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))
 SMTP_KULLANICI = os.getenv("SMTP_KULLANICI")
 SMTP_SIFRE = os.getenv("SMTP_SIFRE")             # Gmail için "uygulama şifresi"
 SMTP_GONDEREN = os.getenv("SMTP_GONDEREN", SMTP_KULLANICI or "dedektif@localhost")
+SMTP_ZAMAN_ASIMI_SN = int(os.getenv("SMTP_ZAMAN_ASIMI_SN", "20"))
+DEDEKTIF_PUBLIC_URL = os.getenv("DEDEKTIF_PUBLIC_URL", "").rstrip("/")
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 DISCORD_WEBHOOK_URL = os.getenv("DISCORD_WEBHOOK_URL")
@@ -67,3 +87,17 @@ INR_TRY_KURU = float(os.getenv("INR_TRY_KURU", "0"))
 # --- Simülasyon ----------------------------------------------------------
 SIMULASYON_GUN_SAYISI = 90
 RASTGELE_TOHUM = 42
+
+
+def smtp_dogrula() -> tuple[bool, str]:
+    """SMTP ayarlarının çalışma biçimini kontrol eder; sırları döndürmez."""
+    eksikler = [ad for ad, deger in (
+        ("SMTP_SUNUCU", SMTP_SUNUCU),
+        ("SMTP_KULLANICI", SMTP_KULLANICI),
+        ("SMTP_SIFRE", SMTP_SIFRE),
+    ) if not deger]
+    if eksikler:
+        return False, "Eksik: " + ", ".join(eksikler)
+    if SMTP_PORT not in (465, 587):
+        return False, "Desteklenen SMTP portu 465 veya 587 olmalı"
+    return True, "SMTP ayarları tamam"

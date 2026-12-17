@@ -9,11 +9,24 @@ Ortak bir arayüz (Bildirici) ve uygulamalar:
   * DosyaBildirici    : Hiçbir ayar yoksa mesajları data/giden_kutusu/ klasörüne yazar.
 Notification Agent hangi aracın kullanıldığını bilmek zorunda değildir.
 """
+import html
+import re
 import smtplib
 from datetime import datetime
 from email.message import EmailMessage
 
 from dedektif import config
+
+
+def _html_icerik_olustur(metin):
+    icerik = html.escape(metin)
+    icerik = re.sub(
+        r"https?://[^\s<]+",
+        lambda eslesme: f'<a href="{eslesme.group(0)}">{eslesme.group(0)}</a>',
+        icerik,
+    )
+    icerik = icerik.replace("\n", "<br>\n")
+    return f"<html><body>{icerik}</body></html>"
 
 
 class Bildirici:
@@ -26,14 +39,28 @@ class Bildirici:
 class EpostaBildirici(Bildirici):
     ad = "eposta"
 
-    def gonder(self, alici, konu, metin):
+    def gonder(self, alici, konu, metin, html_icerik=None):
         mesaj = EmailMessage()
         mesaj["From"] = config.SMTP_GONDEREN
         mesaj["To"] = alici
         mesaj["Subject"] = konu
         mesaj.set_content(metin)
-        with smtplib.SMTP(config.SMTP_SUNUCU, config.SMTP_PORT, timeout=20) as s:
-            s.starttls()
+        mesaj.add_alternative(html_icerik or _html_icerik_olustur(metin), subtype="html")
+        if config.SMTP_PORT == 465:
+            smtp = smtplib.SMTP_SSL(
+                config.SMTP_SUNUCU,
+                config.SMTP_PORT,
+                timeout=config.SMTP_ZAMAN_ASIMI_SN,
+            )
+        else:
+            smtp = smtplib.SMTP(
+                config.SMTP_SUNUCU,
+                config.SMTP_PORT,
+                timeout=config.SMTP_ZAMAN_ASIMI_SN,
+            )
+        with smtp as s:
+            if config.SMTP_PORT != 465:
+                s.starttls()
             s.login(config.SMTP_KULLANICI, config.SMTP_SIFRE)
             s.send_message(mesaj)
         return True

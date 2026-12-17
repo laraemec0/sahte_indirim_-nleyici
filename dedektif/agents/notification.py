@@ -65,7 +65,7 @@ class NotificationAgent:
         """Gönderilmemiş uyarıları ilgili abonelere iletir."""
         gonderilen = 0
         with oturum() as s:
-            aboneler = s.scalars(select(Abonelik)).all()
+            aboneler = s.scalars(select(Abonelik).where(Abonelik.dogrulanmis.is_(True))).all()
             for uyari in s.scalars(select(Uyari).where(Uyari.gonderildi.is_(False))).all():
                 for a in aboneler:
                     ilgili = (a.urun_id in (None, uyari.urun_id)) and (

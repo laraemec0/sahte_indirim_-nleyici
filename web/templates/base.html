@@ -5,17 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block baslik %}İndirim Dedektifi{% endblock %}</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='stil.css') }}">
+<script>
+if (localStorage.getItem('tema') === 'koyu') { document.documentElement.setAttribute('data-tema', 'koyu'); }
+</script>
 </head>
 <body>
 <header class="ust">
-  <a class="logo" href="{{ url_for('anasayfa') }}">🔎 İndirim Dedektifi</a>
+  <a class="logo" href="{{ url_for('anasayfa') }}">
+    <span class="logo-yildiz" aria-hidden="true">✦</span>
+    <span class="logo-metin"><strong>İndirim</strong> <span>Dedektifi</span></span>
+  </a>
   <nav>
-    <a href="{{ url_for('anasayfa') }}">Panel</a>
-    <a href="{{ url_for('kontrol') }}">İndirim Kontrol Et</a>
-    <a href="{{ url_for('uyarilar') }}">Uyarılar</a>
-    <a href="{{ url_for('raporlar') }}">Raporlar</a>
+    <a href="{{ url_for('anasayfa') }}" class="{% if request.endpoint == 'anasayfa' %}aktif{% endif %}">Panel</a>
+    <a href="{{ url_for('kontrol') }}" class="{% if request.endpoint == 'kontrol' %}aktif{% endif %}">İndirim Kontrol Et</a>
+    <a href="{{ url_for('uyarilar') }}" class="{% if request.endpoint == 'uyarilar' %}aktif{% endif %}">Uyarılar</a>
+    <a href="{{ url_for('abonelik_sayfasi') }}" class="{% if request.endpoint == 'abonelik_sayfasi' %}aktif{% endif %}">Abonelik</a>
+    <a href="{{ url_for('bildirimler') }}" class="{% if request.endpoint in ('bildirimler', 'bildirim_okundu') %}aktif{% endif %}">
+      Bildirimler{% if okunmamis_bildirim_sayisi %}<span class="bildirim-rozet">{{ okunmamis_bildirim_sayisi }}</span>{% endif %}
+    </a>
+    <a href="{{ url_for('raporlar') }}" class="{% if request.endpoint == 'raporlar' %}aktif{% endif %}">Raporlar</a>
+    <button type="button" id="temaBtn" class="tema-btn" title="Tema değiştir">🌙</button>
   </nav>
 </header>
+<section class="canli-fiyat-akisi" aria-label="Canlı fiyat akışı">
+  <div class="canli-fiyat-baslik"><span class="canli-nokta"></span> CANLI FİYATLAR</div>
+  <div class="canli-fiyat-sablon" id="canliFiyatAkisi">
+    <span class="canli-fiyat-yukleniyor">Fiyat akışı yükleniyor…</span>
+  </div>
+</section>
 <main>
   {% with mesajlar = get_flashed_messages() %}
     {% for m in mesajlar %}<div class="bilgi">{{ m }}</div>{% endfor %}
@@ -23,6 +40,213 @@
   {% block icerik %}{% endblock %}
 </main>
 <footer>Python Programlama Dersi projesi · Lara Emeç & Nuray Naz Savaş · Referans fiyat kuralı: 01.08.2026'dan itibaren son 10 gün, öncesinde son 30 gün</footer>
+
+<button type="button" class="ai-balon" id="aiBalon" aria-label="AI asistanı aç" aria-expanded="false">
+  <span aria-hidden="true">✦</span>
+  <span class="ai-balon-yazi">Asistan</span>
+</button>
+
+<section class="ai-sohbet-panel" id="aiSohbetPanel" aria-label="AI asistan sohbeti" aria-hidden="true">
+  <header class="ai-sohbet-baslik">
+    <div>
+      <span class="ai-sohbet-yildiz" aria-hidden="true">✦</span>
+      <div>
+        <strong>İndirim Asistanı</strong>
+        <small>Gerçek indirim önerileri</small>
+      </div>
+    </div>
+    <button type="button" id="aiSohbetKapat" aria-label="Sohbeti kapat">×</button>
+  </header>
+  <div class="ai-sohbet-gecmis" id="aiSohbetGecmis" aria-live="polite">
+    <article class="ai-sohbet-mesaji bot">
+      <span>✦</span>
+      <p>Merhaba! Bir kategori veya ürün söyleyin; gerçek indirimlerden önerilerimi gösterebilirim.</p>
+    </article>
+  </div>
+  <div class="ai-hizli-secimler" id="aiHizliSecimler">
+    <button type="button" data-soru="Elektronik">Elektronik</button>
+    <button type="button" data-soru="Ev & Mutfak">Ev & Mutfak</button>
+    <button type="button" data-soru="Kulaklık öner">Kulaklık</button>
+  </div>
+  <form class="ai-sohbet-form" id="aiSohbetForm">
+    <input id="aiSohbetInput" name="soru" type="text"
+           placeholder="Kategori veya ürün yazın…" autocomplete="off" required>
+    <button type="submit" aria-label="Mesaj gönder">→</button>
+  </form>
+</section>
+
+<script>
+(function() {
+  const btn = document.getElementById('temaBtn');
+  if (!btn) return;
+  const guncelle = () => {
+    const koyu = document.documentElement.getAttribute('data-tema') === 'koyu';
+    btn.textContent = koyu ? '☀️' : '🌙';
+  };
+  guncelle();
+  btn.onclick = () => {
+    const koyu = document.documentElement.getAttribute('data-tema') === 'koyu';
+    if (koyu) {
+      document.documentElement.removeAttribute('data-tema');
+      localStorage.setItem('tema', 'acik');
+    } else {
+      document.documentElement.setAttribute('data-tema', 'koyu');
+      localStorage.setItem('tema', 'koyu');
+    }
+    guncelle();
+  };
+})();
+
+(function() {
+  let sonYildiz = 0;
+  document.addEventListener('pointermove', (event) => {
+    if (event.pointerType === 'touch') return;
+    const now = performance.now();
+    if (now - sonYildiz < 48) return;
+    sonYildiz = now;
+
+    const yildiz = document.createElement('span');
+    yildiz.className = 'fare-yildizi';
+    yildiz.textContent = Math.random() > 0.42 ? '✦' : '•';
+    yildiz.style.left = event.clientX + 'px';
+    yildiz.style.top = event.clientY + 'px';
+    yildiz.style.setProperty('--yildiz-ev', (Math.random() * 18 - 9).toFixed(1) + 'px');
+    yildiz.style.setProperty('--yildiz-don', (Math.random() * 80 - 40).toFixed(0) + 'deg');
+    document.body.appendChild(yildiz);
+    yildiz.addEventListener('animationend', () => yildiz.remove(), { once: true });
+  }, { passive: true });
+})();
+
+(function() {
+  const akıs = document.getElementById('canliFiyatAkisi');
+  if (!akıs) return;
+
+  async function yenile() {
+    try {
+      const yanit = await fetch('/api/urunler?sayfa=1&limit=12', { headers: { 'Accept': 'application/json' } });
+      if (!yanit.ok) throw new Error('Fiyat akışı alınamadı');
+      const veri = await yanit.json();
+      const urunler = (veri.urunler || []).slice(0, 12);
+      if (!urunler.length) {
+        akıs.innerHTML = '<span class="canli-fiyat-yukleniyor">Henüz fiyat verisi yok</span>';
+        return;
+      }
+      const ogeler = urunler.map((urun) => {
+        const ad = (urun.ad || 'Ürün').replace(/[<>&]/g, '');
+        const fiyat = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 2 }).format(urun.fiyat);
+        const karar = urun.karar === 'sahte' ? 'riskli' : urun.karar === 'gercek' ? 'uygun' : 'beklemede';
+        return `<a class="canli-fiyat-ogesi ${karar}" href="/urun/${urun.id}"><strong>${ad}</strong><span>${fiyat} ${urun.para_birimi || '₺'}</span></a>`;
+      }).join('');
+      akıs.innerHTML = `<div class="canli-fiyat-seridi">${ogeler}${ogeler}</div>`;
+    } catch (_) {
+      akıs.innerHTML = '<span class="canli-fiyat-yukleniyor">Fiyat akışı bekleniyor…</span>';
+    }
+  }
+
+  yenile();
+  setInterval(yenile, 30000);
+})();
+
+(function() {
+  const balon = document.getElementById('aiBalon');
+  const panel = document.getElementById('aiSohbetPanel');
+  const kapat = document.getElementById('aiSohbetKapat');
+  const form = document.getElementById('aiSohbetForm');
+  const input = document.getElementById('aiSohbetInput');
+  const gecmis = document.getElementById('aiSohbetGecmis');
+  const hizli = document.getElementById('aiHizliSecimler');
+  if (!balon || !panel || !form || !input || !gecmis) return;
+
+  function acKapat(acik) {
+    panel.classList.toggle('acik', acik);
+    panel.setAttribute('aria-hidden', acik ? 'false' : 'true');
+    balon.setAttribute('aria-expanded', acik ? 'true' : 'false');
+    if (acik) {
+      setTimeout(() => input.focus(), 120);
+    }
+  }
+
+  balon.addEventListener('click', () => acKapat(!panel.classList.contains('acik')));
+  if (kapat) kapat.addEventListener('click', () => acKapat(false));
+
+  function metniGoster(metin) {
+    const div = document.createElement('div');
+    div.textContent = metin;
+    return div.innerHTML;
+  }
+
+  function kullaniciMesaji(metin) {
+    const makale = document.createElement('article');
+    makale.className = 'ai-sohbet-mesaji kullanici';
+    makale.innerHTML = `<p>${metniGoster(metin)}</p>`;
+    gecmis.appendChild(makale);
+  }
+
+  function botMesaji(metin, urunler = []) {
+    const makale = document.createElement('article');
+    makale.className = 'ai-sohbet-mesaji bot';
+    const kartlar = urunler.slice(0, 3).map((urun) => {
+      const oran = urun.gercek_oran == null
+        ? ''
+        : `<span class="ai-oneri-oran">%${Math.round(urun.gercek_oran)} gerçek</span>`;
+      const fiyat = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 2 }).format(urun.fiyat);
+      return `<a class="ai-oneri" href="/urun/${urun.id}">
+        <strong>${metniGoster(urun.ad)}</strong>
+        <span>${fiyat} ₺</span>
+        ${oran}
+      </a>`;
+    }).join('');
+    makale.innerHTML = `<span>✦</span><div><p>${metniGoster(metin)}</p>${kartlar ? `<div class="ai-oneri-listesi">${kartlar}</div>` : ''}</div>`;
+    gecmis.appendChild(makale);
+  }
+
+  function yaziyorEkle() {
+    const makale = document.createElement('article');
+    makale.className = 'ai-sohbet-mesaji bot ai-yaziyor';
+    makale.innerHTML = '<span>✦</span><p><i></i><i></i><i></i></p>';
+    gecmis.appendChild(makale);
+    return makale;
+  }
+
+  async function gonder(metin) {
+    const soru = metin.trim();
+    if (!soru) return;
+    kullaniciMesaji(soru);
+    input.value = '';
+    const yaziyor = yaziyorEkle();
+    gecmis.scrollTop = gecmis.scrollHeight;
+
+    try {
+      const yanit = await fetch('/api/asistan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ soru, adet: 3 }),
+      });
+      if (!yanit.ok) throw new Error('Asistan yanıt veremedi');
+      const veri = await yanit.json();
+      yaziyor.remove();
+      botMesaji(veri.mesaj, veri.urunler || []);
+    } catch (_) {
+      yaziyor.remove();
+      botMesaji('Şu anda ürün önerisi oluşturamadım. Biraz sonra tekrar deneyin.');
+    }
+    gecmis.scrollTop = gecmis.scrollHeight;
+  }
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    gonder(input.value);
+  });
+
+  if (hizli) {
+    hizli.addEventListener('click', (event) => {
+      const dugme = event.target.closest('[data-soru]');
+      if (!dugme) return;
+      gonder(dugme.dataset.soru);
+    });
+  }
+})();
+</script>
 {% block betik %}{% endblock %}
 </body>
 </html>

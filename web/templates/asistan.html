@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block baslik %}AI Asistan · İndirim Dedektifi{% endblock %}
+{% block icerik %}
+<section class="asistan-kart">
+  <div class="asistan-baslik">
+    <span class="asistan-avatar" aria-hidden="true">✦</span>
+    <div>
+      <h1>İndirim Asistanı</h1>
+      <p class="soluk">Kategori veya ürün adı söyleyin; gerçek indirimlerden rastgele öneriler sunayım.</p>
+    </div>
+  </div>
+
+  <div class="asistan-kategoriler" aria-label="Kategori önerileri">
+    {% for kategori in kategoriler[:12] %}
+    <form method="post">
+      <input type="hidden" name="soru" value="{{ kategori }}">
+      <button type="submit" class="ikincil-btn">{{ kategori }}</button>
+    </form>
+    {% endfor %}
+  </div>
+
+  <form method="post" class="asistan-form">
+    <label for="asistanSoru">Ne arıyorsunuz?</label>
+    <div class="asistan-girdi">
+      <input id="asistanSoru" name="soru" type="text" required
+             placeholder="Örn. Elektronik kulaklık öner"
+             value="{{ soru }}">
+      <button type="submit">Öner</button>
+    </div>
+  </form>
+
+  {% if yanit %}
+  <div class="asistan-sohbet">
+    <div class="asistan-kullanici">{{ soru }}</div>
+    <div class="asistan-bot">
+      <span class="asistan-bot-yildiz">✦</span>
+      <div>
+        <p><strong>{{ yanit.mesaj }}</strong></p>
+        {% if yanit.urunler %}
+        <div class="asistan-oneriler">
+          {% for urun in yanit.urunler %}
+          <article class="asistan-oneri">
+            {% if urun.image_url %}
+            <img src="{{ urun.image_url }}" alt="{{ urun.ad }}"
+                 onerror="this.onerror=null;this.src='/static/urun-gorselleri/diger.svg'">
+            {% else %}
+            <span class="asistan-resim-yok">📦</span>
+            {% endif %}
+            <div>
+              <a href="{{ url_for('urun_detay', urun_id=urun.id) }}">{{ urun.ad }}</a>
+              <p>{{ urun.kategori }} · {{ urun.para_birimi if urun.para_birimi else '₺' }}{{ urun.fiyat|para }}</p>
+              {% if urun.gercek_oran is not none %}
+              <span class="rozet gercek">Gerçek indirim %{{ '%.0f'|format(urun.gercek_oran) }}</span>
+              {% endif %}
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

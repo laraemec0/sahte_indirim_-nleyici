@@ -14,7 +14,7 @@
     {% for r in raporlar %}
       <li>
         <span>
-          <a href="{{ url_for('raporlar', dosya=r.ad) }}"><b>{{ r.ad }}</b></a>
+          <a href="{{ url_for('raporlar', dosya=r.ad) }}">{% if r.ad == secili %}<b>{{ r.ad }}</b>{% else %}{{ r.ad }}{% endif %}</a>
           <span class="soluk">· {{ r.tarih }} · {{ r.boyut_kb }} KB</span>
         </span>
         <a href="{{ url_for('raporlar', dosya=r.ad, indir=1) }}">İndir</a>
@@ -28,12 +28,31 @@
     {% if secili %}
       <div class="rapor-ust">
         <h2>{{ secili }}</h2>
-        <a href="{{ url_for('raporlar', dosya=secili, indir=1) }}">Markdown İndir</a>
+        <div>
+          <button type="button" class="ikincil-btn" id="gorunumBtn">Ham Markdown</button>
+          <a class="ikincil-btn" href="{{ url_for('raporlar', dosya=secili, indir=1) }}">Markdown İndir</a>
+        </div>
       </div>
-      <pre class="rapor-icerik">{{ icerik }}</pre>
+      <div id="bicimliRapor" class="rapor-icerik">{{ html_icerik }}</div>
+      <pre id="hamRapor" class="rapor-icerik gizli">{{ icerik }}</pre>
     {% else %}
       <p class="soluk">Görüntülemek için bir rapor seçin veya yeni rapor oluşturun.</p>
     {% endif %}
   </section>
 </div>
+{% endblock %}
+{% block betik %}
+<script>
+const gBtn = document.getElementById('gorunumBtn');
+if (gBtn) {
+  gBtn.onclick = () => {
+    const b = document.getElementById('bicimliRapor');
+    const h = document.getElementById('hamRapor');
+    const hamGoster = h.classList.contains('gizli');
+    h.classList.toggle('gizli', !hamGoster);
+    b.classList.toggle('gizli', hamGoster);
+    gBtn.textContent = hamGoster ? 'Biçimli Görünüm' : 'Ham Markdown';
+  };
+}
+</script>
 {% endblock %}

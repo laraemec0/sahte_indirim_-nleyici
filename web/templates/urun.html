@@ -2,7 +2,22 @@
 {% block baslik %}{{ u.ad[:60] }} · İndirim Dedektifi{% endblock %}
 {% block icerik %}
 <p><a href="{{ url_for('anasayfa') }}">← Panele dön</a></p>
-<h1>{{ u.ad }}</h1>
+<div class="urun-baslik-resimli">
+  {% if u.image_url %}
+  <img class="urun-detay-resim" src="{{ u.image_url }}" alt="{{ u.ad }}"
+       onerror="this.onerror=null;this.src='/static/urun-gorselleri/diger.svg'">
+  {% else %}
+  <span class="urun-detay-resim-yok" aria-label="Ürün görseli yok">📦</span>
+  {% endif %}
+  <div class="urun-baslik-bilgi">
+    <h1>{{ u.ad }}</h1>
+    <form method="post" action="{{ url_for('urun_favori', urun_id=u.id) }}" class="favori-formu">
+      <button type="submit" class="favori-detay-yildiz {% if favori_mi %}aktif{% endif %}">
+        {% if favori_mi %}★ Favorilerde{% else %}☆ Favorilere ekle{% endif %}
+      </button>
+    </form>
+  </div>
+</div>
 <p class="soluk">{{ u.kategori }} · Ürün kodu {{ u.dis_kimlik }}{% if u.url %} · <a href="{{ u.url }}" target="_blank" rel="noopener">ürün sayfası</a>{% endif %}
 {% if u.senaryo %} · <span title="Yalnızca simülasyonda bilinen gerçek durum">simülasyon senaryosu: <code>{{ u.senaryo }}</code></span>{% endif %}</p>
 
@@ -10,6 +25,7 @@
   <div>
     <span class="rozet {{ son.karar }} buyuk">{{ KARAR[son.karar] }}</span>
     <div class="skor">Şüphe skoru <b>{{ '%.0f'|format(son.skor) }}</b>/100</div>
+    <div class="skor-bar-dis"><div class="skor-bar-ic {{ son.karar }}" style="width: {{ [son.skor, 100]|min }}%"></div></div>
   </div>
   <div class="rakamlar">
     <div><span>Bugünkü fiyat</span><b>{{ son.fiyat|para(u.para_birimi) }}</b></div>
@@ -18,6 +34,13 @@
     <div><span>İddia edilen / gerçek indirim</span><b>{% if son.iddia_oran is not none %}%{{ '%.0f'|format(son.iddia_oran) }}{% else %}-{% endif %} / {% if son.gercek_oran is not none %}%{{ '%.0f'|format(son.gercek_oran) }}{% else %}-{% endif %}</b></div>
   </div>
 </section>
+
+{% if son.sicrama %}
+<div class="uyari-bant">
+  ⚠️ <b>Fiyat sıçraması algılandı ({{ 'Ani düşüş / fiyat hatası olabilir' if son.sicrama == 'ani_dusus' else 'Ani artış' }}):</b>
+  İndirim etiketi olmadan önceki fiyatlara göre sıra dışı bir fiyat değişimi tespit edildi.
+</div>
+{% endif %}
 
 {% if kurallar %}
 <section class="panel">
@@ -29,10 +52,44 @@
 {% endif %}
 
 <section class="panel">
-  <h2>Fiyat geçmişi</h2>
+  <div class="rapor-ust">
+    <h2>Fiyat geçmişi</h2>
+    <div class="sekmeler" id="aralikSec">
+      <button type="button" class="ikincil-btn" data-gun="14">14 Gün</button>
+      <button type="button" class="ikincil-btn" data-gun="30">30 Gün</button>
+      <button type="button" class="ikincil-btn" data-gun="90">90 Gün</button>
+      <button type="button" class="ikincil-btn aktif" data-gun="0">Tümü</button>
+    </div>
+  </div>
   <canvas id="fiyatGrafik" height="110"></canvas>
   <p class="soluk">Kırmızı noktalar, sistemin "sahte" dediği günlerdir. {{ indirim_gun }} indirimli günün {{ sahte_gun }}'i sahte bulundu.</p>
 </section>
+
+{% if diger_saticilar %}
+<section class="panel">
+  <h2>Aynı ürünü satan diğer satıcılar (Barkod: {{ u.barkod }})</h2>
+  <table>
+    <thead><tr><th>Satıcı</th><th>Ürün</th><th class="sag">Satış fiyatı</th><th class="sag">Üstü çizili</th><th>Karar</th></tr></thead>
+    <tbody>
+    {% for ds in diger_saticilar %}
+      <tr>
+        <td>{{ ds.satici }}</td>
+        <td>
+          <div class="urun-listesi-hucre">
+            {% if ds.image_url %}<img class="urun-kucuk-resim" src="{{ ds.image_url }}" alt="{{ ds.ad }}" loading="lazy"
+                 onerror="this.onerror=null;this.src='/static/urun-gorselleri/diger.svg'">{% else %}<span class="urun-resim-yok" aria-hidden="true">📦</span>{% endif %}
+            <a href="{{ url_for('urun_detay', urun_id=ds.id) }}">{{ ds.ad[:60] }}</a>
+          </div>
+        </td>
+        <td class="sag">{{ ds.fiyat|para(ds.para_birimi) }}</td>
+        <td class="sag cizili">{{ ds.liste_fiyati|para(ds.para_birimi) }}</td>
+        <td><span class="rozet {{ ds.karar }}">{{ KARAR[ds.karar] }}</span></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
 
 <div class="iki-sutun">
   <section class="panel">
@@ -50,7 +107,7 @@
   </section>
   <section class="panel">
     <h2>Bu ürün için uyarı al</h2>
-    <form method="post" action="{{ url_for('uyarilar') }}" class="dikey">
+    <form method="post" action="{{ url_for('abonelik_sayfasi') }}" class="dikey">
       <input type="hidden" name="urun_id" value="{{ u.id }}">
       <label>E-posta <input name="eposta" type="email" required></label>
       <label>Hedef fiyat (isteğe bağlı) <input name="hedef_fiyat" type="number" step="0.01"></label>
@@ -66,7 +123,8 @@
 <script>
 const g = {{ grafik|tojson }};
 if (window.Chart) {
-  new Chart(document.getElementById('fiyatGrafik'), {
+  const dilim = (arr, n) => (!n || n >= arr.length) ? arr : arr.slice(arr.length - n);
+  const chart = new Chart(document.getElementById('fiyatGrafik'), {
     type: 'line',
     data: {
       labels: g.tarihler,
@@ -80,6 +138,19 @@ if (window.Chart) {
     options: { interaction: { mode: 'index', intersect: false },
                plugins: { legend: { labels: { boxHeight: 2, boxWidth: 24 } } },
                scales: { y: { beginAtZero: false } } }
+  });
+  document.querySelectorAll('#aralikSec button').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('#aralikSec button').forEach(b => b.classList.remove('aktif'));
+      btn.classList.add('aktif');
+      const n = parseInt(btn.dataset.gun, 10);
+      chart.data.labels = dilim(g.tarihler, n);
+      chart.data.datasets[0].data = dilim(g.fiyat, n);
+      chart.data.datasets[0].pointRadius = dilim(g.karar, n).map(k => k === 'sahte' ? 3 : 0);
+      chart.data.datasets[1].data = dilim(g.liste, n);
+      chart.data.datasets[2].data = dilim(g.referans, n);
+      chart.update();
+    };
   });
 }
 </script>

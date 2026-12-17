@@ -17,6 +17,20 @@ from dedektif.workflow.validation import gozlem_dogrula, tablo_dogrula
 BUGUN = date(2026, 12, 9)
 
 
+def test_env_dosyasi_bom_ve_bos_ortam_degerini_yukler(tmp_path, monkeypatch):
+    import os
+    from dedektif.config import _env_dosyasi_yukle
+
+    monkeypatch.setenv("DEDEKTIF_TEST_SMTP_HOST", "")
+    env_dosyasi = tmp_path / ".env"
+    env_dosyasi.write_text(
+        "\ufeffDEDEKTIF_TEST_SMTP_HOST=smtp.example.test\n",
+        encoding="utf-8",
+    )
+    _env_dosyasi_yukle(env_dosyasi)
+    assert os.environ["DEDEKTIF_TEST_SMTP_HOST"] == "smtp.example.test"
+
+
 def seri_yap(fiyatlar, kampanya, bitis=BUGUN):
     """fiyatlar: geçmiş günlük fiyatlar; kampanya: [(fiyat, liste), ...] son günler."""
     tum = [(f, None) for f in fiyatlar] + kampanya
@@ -45,6 +59,38 @@ def test_kaggle_inr_try_donusumu(tmp_path):
     assert list(df["fiyat"]) == pytest.approx([500.0, 500.0])
     assert list(df["liste_fiyati"]) == pytest.approx([1000.0, 1000.0])
     assert list(df["para_birimi"]) == ["₺", "₺"]
+
+
+def test_kaggle_urun_gorseli_alinir(tmp_path):
+    from dedektif.data.kaggle_loader import kaggle_amazon_yukle
+
+    csv = tmp_path / "resimli.csv"
+    csv.write_text(
+        "product_id,product_name,category,discounted_price,actual_price,discount_percentage,image_link\n"
+        "P1,Resimli Urun,Electronics,500,1000,50,https://ornek.test/urun.jpg\n",
+        encoding="utf-8",
+    )
+    df = kaggle_amazon_yukle(csv)
+    assert df.iloc[0]["image_url"] == "https://ornek.test/urun.jpg"
+
+
+def test_mevcut_urunlere_kategori_gorseli_backfill_edilir(tmp_path, monkeypatch):
+    from sqlalchemy import select
+    from dedektif import config
+    from dedektif.db import database
+    from dedektif.db.database import oturum, tablolari_olustur
+    from dedektif.db.models import Urun
+
+    monkeypatch.setattr(config, "VERITABANI_URL", f"sqlite:///{tmp_path / 'image.db'}")
+    database._motor = None
+    tablolari_olustur(sifirla=True)
+    with oturum() as s:
+        s.add(Urun(dis_kimlik="IMG1", ad="Elektronik Ürün", kategori="Elektronik"))
+    tablolari_olustur()
+    with oturum() as s:
+        urun = s.scalar(select(Urun).where(Urun.dis_kimlik == "IMG1"))
+        assert urun.image_url == "/static/urun-gorselleri/elektronik.svg"
+    database._motor = None
 
 
 def test_yasal_pencere_tarihe_gore_degisir():
@@ -127,11 +173,13 @@ def test_gozlem_dogrula():
 def test_jsonld_fiyat_cikarma():
     html = """<html><head><script type="application/ld+json">
     {"@context":"https://schema.org","@type":"Product","name":"Test Kulaklık",
+     "image":"https://ornek.test/kulaklik.jpg",
      "offers":{"@type":"Offer","price":"1299.90","priceCurrency":"TRY"}}</script></head>
     <body><del>1.999,00 TL</del></body></html>"""
     s = html_coz(html, "https://ornek.com/u")
     assert s.ad == "Test Kulaklık" and s.fiyat == pytest.approx(1299.9)
     assert s.liste_fiyati == pytest.approx(1999.0) and s.yontem == "jsonld"
+    assert s.image_url == "https://ornek.test/kulaklik.jpg"
 
 
 # ---------------------------------------------------------------- uçtan uca
@@ -177,6 +225,12 @@ def test_notification_agent_uyari_ve_tekillestirme(tmp_path, monkeypatch):
 
     monkeypatch.setattr(config, "VERITABANI_URL", f"sqlite:///{tmp_path / 'n.db'}")
     monkeypatch.setattr(config, "GIDEN_KUTUSU", tmp_path / "giden")
+    monkeypatch.setattr(config, "SMTP_SUNUCU", None)
+    monkeypatch.setattr(config, "SMTP_KULLANICI", None)
+    monkeypatch.setattr(config, "SMTP_SIFRE", None)
+    monkeypatch.setattr(config, "TELEGRAM_BOT_TOKEN", None)
+    monkeypatch.setattr(config, "TELEGRAM_CHAT_ID", None)
+    monkeypatch.setattr(config, "DISCORD_WEBHOOK_URL", None)
     database._motor = None
     tablolari_olustur(sifirla=True)
 
@@ -201,16 +255,177 @@ def test_notification_agent_uyari_ve_tekillestirme(tmp_path, monkeypatch):
     database._motor = None
 
 
+def test_favori_bildirimleri_ve_fiyat_degisimleri(tmp_path, monkeypatch):
+    from sqlalchemy import select
+    from dedektif import config
+    from dedektif.db import database
+    from dedektif.db.database import oturum
+    from dedektif.db.models import Bildirim, Favori, FiyatNoktasi, Urun
+    from dedektif.services import FavoriServisi
+    from dedektif.agents.price_tracker import PriceTrackerAgent
+
+    monkeypatch.setattr(config, "VERITABANI_URL", f"sqlite:///{tmp_path / 'bildirim.db'}")
+    database._motor = None
+    from dedektif.db.database import tablolari_olustur
+    tablolari_olustur(sifirla=True)
+
+    tracker = PriceTrackerAgent(gunluk=lambda *_: None)
+    ilk = tracker.gozlem_ekle_url(
+        "https://ornek.test/bildirim", "Bildirim Ürünü", 1000.0, 1200.0,
+        "TRY", tarih=BUGUN - timedelta(days=1), kaynak="kazima",
+    )
+    assert ilk["basarili"]
+    urun_id = ilk["urun_id"]
+
+    servis = FavoriServisi()
+    assert servis.degistir(urun_id) is True
+    with oturum() as s:
+        bildirim = s.scalar(select(Bildirim).where(Bildirim.tur == "favori_eklendi"))
+        assert bildirim is not None
+        assert bildirim.okunmadi
+
+    PriceTrackerAgent(gunluk=lambda *_: None).gozlem_ekle_url(
+        "https://ornek.test/bildirim", "Bildirim Ürünü", 850.0, 1200.0,
+        "TRY", tarih=BUGUN, kaynak="kazima",
+    )
+    with oturum() as s:
+        fiyat_bildirimleri = s.scalars(
+            select(Bildirim).where(Bildirim.tur == "fiyat_degisti")
+        ).all()
+        assert len(fiyat_bildirimleri) == 1
+        assert "düştü" in fiyat_bildirimleri[0].mesaj
+
+    assert servis.degistir(urun_id) is False
+    with oturum() as s:
+        assert s.scalar(select(Favori).where(Favori.urun_id == urun_id)) is None
+        assert s.scalar(select(Bildirim).where(Bildirim.tur == "favori_cikarildi")) is not None
+
+    from web.app import uygulama_olustur
+    c = uygulama_olustur().test_client()
+    bildirim_sayfasi = c.get("/bildirimler")
+    assert bildirim_sayfasi.status_code == 200
+    assert b"Favori" in bildirim_sayfasi.data
+    database._motor = None
+
+
+def test_basit_asistan_real_indirim_onerileri(tmp_path, monkeypatch):
+    from datetime import timedelta
+    from dedektif import config
+    from dedektif.db import database
+    from dedektif.db.database import oturum, tablolari_olustur
+    from dedektif.db.models import Degerlendirme, Urun
+    from dedektif.services import BasitAsistanServisi
+    from web.app import uygulama_olustur
+
+    monkeypatch.setattr(config, "VERITABANI_URL", f"sqlite:///{tmp_path / 'asistan.db'}")
+    database._motor = None
+    tablolari_olustur(sifirla=True)
+    with oturum() as s:
+        kulaklik = Urun(dis_kimlik="AI1", ad="Kablosuz Kulaklık", kategori="Elektronik")
+        saat = Urun(dis_kimlik="AI2", ad="Akıllı Saat", kategori="Elektronik")
+        kahve = Urun(dis_kimlik="AI3", ad="Kahve Makinesi", kategori="Ev & Mutfak")
+        s.add_all([kulaklik, saat, kahve])
+        s.flush()
+        s.add_all([
+            Degerlendirme(urun_id=kulaklik.id, tarih=BUGUN, fiyat=700.0,
+                          liste_fiyati=1000.0, gercek_oran=30.0, skor=20.0,
+                          karar="gercek", kurallar_json="[]"),
+            Degerlendirme(urun_id=saat.id, tarih=BUGUN, fiyat=800.0,
+                          liste_fiyati=1200.0, gercek_oran=33.0, skor=15.0,
+                          karar="gercek", kurallar_json="[]"),
+            Degerlendirme(urun_id=kahve.id, tarih=BUGUN, fiyat=1500.0,
+                          liste_fiyati=2000.0, gercek_oran=25.0, skor=10.0,
+                          karar="gercek", kurallar_json="[]"),
+        ])
+
+    sonuc = BasitAsistanServisi().yanitla("Elektronik kulaklık öner", adet=3)
+    assert sonuc["kategori"] == "Elektronik"
+    assert len(sonuc["urunler"]) >= 1
+    assert all(u["kategori"] == "Elektronik" for u in sonuc["urunler"])
+    assert "gerçek indirim" in sonuc["mesaj"]
+
+    c = uygulama_olustur().test_client()
+    assert c.get("/asistan").status_code == 200
+    api = c.post("/api/asistan", json={"soru": "Ev & Mutfak", "adet": 2})
+    assert api.status_code == 200
+    assert api.get_json()["kategori"] == "Ev & Mutfak"
+    assert c.post("/api/asistan", json={}).status_code == 400
+    selam = c.post("/api/asistan", json={"soru": "Merhaba"})
+    assert selam.status_code == 200
+    assert "Merhaba" in selam.get_json()["mesaj"]
+    assert c.get("/asistan").get_data().find(b"ai-balon") >= 0
+    database._motor = None
+
+
+def test_mimari_saglik_api_limit_ve_404(tmp_path, monkeypatch):
+    from dedektif import config
+    from dedektif.db import database
+    from web.app import uygulama_olustur
+
+    monkeypatch.setattr(config, "VERITABANI_URL", f"sqlite:///{tmp_path / 'health.db'}")
+    database._motor = None
+    c = uygulama_olustur().test_client()
+
+    saglik = c.get("/api/saglik")
+    assert saglik.status_code == 200
+    assert saglik.get_json()["durum"] == "ok"
+
+    assert c.get("/api/olmayan").status_code == 404
+    assert c.get("/api/urunler?limit=1").get_json()["urunler"] == []
+    assert c.get("/olmayan-sayfa").status_code == 404
+    database._motor = None
+
+
+def test_favori_urun_toggle(tmp_path, monkeypatch):
+    from sqlalchemy import select
+    from dedektif import config
+    from dedektif.db import database
+    from dedektif.db.database import oturum
+    from dedektif.db.models import Favori, Urun
+    from web.app import uygulama_olustur
+
+    monkeypatch.setattr(config, "VERITABANI_URL", f"sqlite:///{tmp_path / 'favori.db'}")
+    database._motor = None
+    c = uygulama_olustur().test_client()
+    with oturum() as s:
+        urun = Urun(dis_kimlik="FAV1", ad="Favori Ürün", kategori="Elektronik")
+        s.add(urun)
+        s.flush()
+        urun_id = urun.id
+
+    assert c.post(f"/urun/{urun_id}/favori").status_code == 302
+    with oturum() as s:
+        assert s.scalar(select(Favori).where(Favori.urun_id == urun_id)) is not None
+
+    sayfa = c.get("/")
+    assert b"Favoriler" in sayfa.data
+    assert "Favori Ürün".encode() in sayfa.data
+
+    assert c.post(f"/favoriler/{urun_id}/sil").status_code == 302
+    with oturum() as s:
+        assert s.scalar(select(Favori).where(Favori.urun_id == urun_id)) is None
+    database._motor = None
+
+
 def test_api_kontrol_ve_abonelik_silme(tmp_path, monkeypatch):
     from sqlalchemy import select
     from dedektif import config
     from dedektif.db import database
     from dedektif.db.database import oturum
     from dedektif.db.models import Abonelik
+    from dedektif.tools.bildirim_araclari import EpostaBildirici
+    import web.app as web_app
     from web.app import uygulama_olustur
 
     monkeypatch.setattr(config, "VERITABANI_URL", f"sqlite:///{tmp_path / 'w.db'}")
     database._motor = None
+    monkeypatch.setattr(web_app, "varsayilan_bildirici",
+                        lambda: EpostaBildirici())
+    monkeypatch.setattr(
+        EpostaBildirici,
+        "gonder",
+        lambda self, alici, konu, metin, html_icerik=None: True,
+    )
     c = uygulama_olustur().test_client()
 
     resp = c.post("/api/kontrol", json={
@@ -223,17 +438,93 @@ def test_api_kontrol_ve_abonelik_silme(tmp_path, monkeypatch):
     assert c.post("/api/kontrol", json={"gecmis": ["bozuk"]}).status_code == 400
     assert c.post("/api/takip", json={}).status_code == 400
 
-    assert c.post("/uyarilar", data={"eposta": "sil@example.com", "min_skor": "60"}).status_code == 302
+    assert c.get("/abonelik").status_code == 200
+    assert b"Yeni abonelik olu" in c.get("/abonelik").data
+    assert b'name="eposta"' not in c.get("/uyarilar").data
+
+    assert c.post("/uyarilar", data={"eposta": "sil@example.com", "min_skor": "60"}).status_code == 405
+    assert c.post("/abonelik", data={"eposta": "sil@example.com", "min_skor": "60"}).status_code == 302
     with oturum() as s:
         abone = s.scalar(select(Abonelik).where(Abonelik.eposta == "sil@example.com"))
         assert abone is not None
         abone_id = abone.id
 
-    assert c.post(f"/uyarilar/{abone_id}/sil").status_code == 302
+    assert c.post(f"/abonelik/{abone_id}/sil").status_code == 302
     with oturum() as s:
         assert s.get(Abonelik, abone_id) is None
-    assert c.post(f"/uyarilar/{abone_id}/sil").status_code == 404
+    assert c.post(f"/abonelik/{abone_id}/sil").status_code == 404
     database._motor = None
+
+
+def test_abonelik_eposta_dogrulama(tmp_path, monkeypatch):
+    from sqlalchemy import select
+    from dedektif import config
+    from dedektif.db import database
+    from dedektif.db.database import oturum
+    from dedektif.db.models import Abonelik
+    from dedektif.tools.bildirim_araclari import EpostaBildirici
+    import web.app as web_app
+    from web.app import uygulama_olustur
+
+    monkeypatch.setattr(config, "VERITABANI_URL", f"sqlite:///{tmp_path / 'verify.db'}")
+    monkeypatch.setattr(config, "DEDEKTIF_PUBLIC_URL", "https://indirim.example.test")
+    database._motor = None
+    gonderilenler = []
+    monkeypatch.setattr(web_app, "varsayilan_bildirici",
+                        lambda: EpostaBildirici())
+    monkeypatch.setattr(
+        EpostaBildirici,
+        "gonder",
+        lambda self, alici, konu, metin, html_icerik=None:
+            gonderilenler.append((alici, konu, metin, html_icerik)) or True,
+    )
+    c = uygulama_olustur().test_client()
+
+    assert c.post("/abonelik", data={
+        "eposta": "dogrulama@example.com",
+        "min_skor": "60",
+    }).status_code == 302
+    with oturum() as s:
+        pending = s.scalar(select(Abonelik).where(Abonelik.eposta == "dogrulama@example.com"))
+        assert pending is not None
+        assert pending.dogrulanmis is False
+        assert pending.dogrulama_token
+        token = pending.dogrulama_token
+    onay_url = f"https://indirim.example.test/uyarilar/dogrula/{token}/evet"
+    assert onay_url in gonderilenler[0][2]
+    assert f'<a href="{onay_url}"' in gonderilenler[0][3]
+    assert "Aboneliği Onayla" in gonderilenler[0][3]
+
+    assert c.get(f"/uyarilar/dogrula/{token}/evet").status_code == 302
+    with oturum() as s:
+        confirmed = s.scalar(select(Abonelik).where(Abonelik.eposta == "dogrulama@example.com"))
+        assert confirmed.dogrulanmis is True
+        assert confirmed.dogrulama_token is None
+        confirmed_id = confirmed.id
+
+    assert c.post("/abonelik", data={
+        "eposta": "reddet@example.com",
+        "min_skor": "60",
+    }).status_code == 302
+    with oturum() as s:
+        rejected = s.scalar(select(Abonelik).where(Abonelik.eposta == "reddet@example.com"))
+        rejected_token = rejected.dogrulama_token
+        rejected_id = rejected.id
+
+    assert c.get(f"/uyarilar/dogrula/{rejected_token}/hayir").status_code == 302
+    with oturum() as s:
+        assert s.get(Abonelik, confirmed_id) is not None
+        assert s.get(Abonelik, rejected_id) is None
+    database._motor = None
+
+
+def test_eposta_html_linkleri_tiklanabilir():
+    from dedektif.tools.bildirim_araclari import _html_icerik_olustur
+
+    icerik = _html_icerik_olustur(
+        "Onayla: https://ornek.test/uyarilar/dogrula/abc/evet"
+    )
+    assert '<a href="https://ornek.test/uyarilar/dogrula/abc/evet">' in icerik
 
 
 def test_gomulu_json_ve_tr_secici_fiyat_cikarma():
@@ -472,4 +763,63 @@ def test_zaman_serisi_ml_ve_ablation(tmp_path, monkeypatch):
     tam_calistir(csv, bitis=BUGUN, gunluk=lambda *_: None)
     ab = ablation_calistir(zam_esikleri=[0.10, 0.15], surekli_oranlari=[0.80], sahte_esikleri=[60], yaz=True)
     assert len(ab["sonuclar"]) == 2 and ab["rapor"] is not None
+    database._motor = None
+
+
+def test_web_gelismis_arayuz_ozellikleri(tmp_path, monkeypatch):
+    from dedektif import config
+    from dedektif.agents.trend_analysis import TrendAnalysisAgent
+    from dedektif.db import database
+    from dedektif.db.database import oturum, tablolari_olustur
+    from dedektif.db.models import FiyatNoktasi, Satici, Urun
+    from web.app import uygulama_olustur
+
+    monkeypatch.setattr(config, "VERITABANI_URL", f"sqlite:///{tmp_path / 'ui.db'}")
+    monkeypatch.setattr(config, "RAPOR_DIZINI", tmp_path / "raporlar")
+    monkeypatch.setattr(config, "GIDEN_KUTUSU", tmp_path / "giden")
+    database._motor = None
+    tablolari_olustur(sifirla=True)
+
+    with oturum() as s:
+        s1 = Satici(ad="Satıcı Bir", platform="TR")
+        s2 = Satici(ad="Satıcı İki", platform="TR")
+        s.add_all([s1, s2])
+        s.flush()
+        u1 = Urun(dis_kimlik="UI1", ad="Kamera A", kategori="Elektronik", barkod="869999", satici_id=s1.id)
+        u2 = Urun(dis_kimlik="UI2", ad="Kamera B", kategori="Elektronik", barkod="869999", satici_id=s2.id)
+        s.add_all([u1, u2])
+        s.flush()
+        for i in range(15):
+            t = BUGUN - timedelta(days=14 - i)
+            f1 = 100.0 if i == 14 else 1000.0
+            s.add(FiyatNoktasi(urun_id=u1.id, tarih=t, fiyat=f1, liste_fiyati=None))
+            s.add(FiyatNoktasi(urun_id=u2.id, tarih=t, fiyat=950.0, liste_fiyati=(1800.0 if i == 14 else None)))
+        u1_id, u2_id = u1.id, u2.id
+
+    TrendAnalysisAgent(gunluk=lambda *_: None).tumunu_analiz_et()
+    c = uygulama_olustur().test_client()
+
+    assert c.get("/?sirala=fiyat_asc").status_code == 200
+    csv_resp = c.get("/?indir=csv")
+    assert csv_resp.status_code == 200 and "text/csv" in csv_resp.content_type
+    assert "Kamera A" in csv_resp.get_data(as_text=True)
+
+    detay1 = c.get(f"/urun/{u1_id}").get_data(as_text=True)
+    assert "Fiyat sıçraması algılandı" in detay1
+    assert "Satıcı İki" in detay1
+
+    detay2 = c.get(f"/urun/{u2_id}").get_data(as_text=True)
+    assert "skor-bar-ic" in detay2
+
+    manuel = c.post("/kontrol", data={
+        "tur": "manuel", "gecmis": "500\n500\n1000", "fiyat": "500", "liste": "1000", "tarih": "2026-12-09",
+    })
+    assert manuel.status_code == 200 and "miniGrafik" in manuel.get_data(as_text=True)
+
+    assert c.post("/raporlar/olustur").status_code == 302
+    rapor_html = c.get("/raporlar").get_data(as_text=True)
+    assert "<table>" in rapor_html
+
+    assert c.post("/uyarilar/tara").status_code == 302
+    assert c.get("/uyarilar?tur=fiyat_hatasi").status_code == 200
     database._motor = None

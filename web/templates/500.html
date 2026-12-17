@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block baslik %}Sunucu hatası · İndirim Dedektifi{% endblock %}
+{% block icerik %}
+<section class="panel" style="text-align:center; padding:48px 20px;">
+  <h1>Beklenmeyen bir hata oluştu</h1>
+  <p class="soluk">İşlem kaydedilmedi. Lütfen sayfayı yeniden yükleyin.</p>
+  <a class="ikincil-btn" href="{{ url_for('anasayfa') }}">Ana panele dön</a>
+</section>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block baslik %}Sayfa bulunamadı · İndirim Dedektifi{% endblock %}
+{% block icerik %}
+<section class="panel" style="text-align:center; padding:48px 20px;">
+  <h1>404 · Sayfa bulunamadı</h1>
+  <p class="soluk">Aradığınız sayfa taşınmış veya adres hatalı olabilir.</p>
+  <a class="ikincil-btn" href="{{ url_for('anasayfa') }}">Ana panele dön</a>
+</section>
+{% endblock %}

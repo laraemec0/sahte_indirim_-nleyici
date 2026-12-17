@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block baslik %}Bildirimler · İndirim Dedektifi{% endblock %}
+{% block icerik %}
+<div class="rapor-ust bildirim-ust">
+  <div>
+    <h1>Bildirimler</h1>
+    <p class="soluk">Favori işlemleri ve favori ürün fiyat değişimleri burada görünür.</p>
+  </div>
+  {% if liste %}
+  <form method="post" action="{{ url_for('bildirimleri_okundu') }}">
+    <button type="submit">Tümünü okundu işaretle</button>
+  </form>
+  {% endif %}
+</div>
+
+<section class="panel bildirim-listesi">
+  {% for bildirim in liste %}
+  <article class="bildirim-kart {% if bildirim.okunmadi %}okunmadi{% endif %}">
+    <div class="bildirim-simge
+      {% if bildirim.tur == 'favori_eklendi' %}eklendi
+      {% elif bildirim.tur == 'favori_cikarildi' %}cikarildi
+      {% else %}fiyat{% endif %}">
+      {% if bildirim.tur == 'favori_eklendi' %}★
+      {% elif bildirim.tur == 'favori_cikarildi' %}☆
+      {% else %}₺{% endif %}
+    </div>
+    <div class="bildirim-icerik">
+      <div class="bildirim-ust-satir">
+        <h2>{{ bildirim.baslik }}</h2>
+        <time>{{ bildirim.olusturma.strftime('%d.%m.%Y %H:%M') }}</time>
+      </div>
+      <p>{{ bildirim.mesaj }}</p>
+      {% if bildirim.urun_id and bildirim.urun_id in urunler %}
+      <a class="ikincil-btn" href="{{ url_for('urun_detay', urun_id=bildirim.urun_id) }}">Ürünü gör</a>
+      {% endif %}
+    </div>
+    <div class="bildirim-islemler">
+      {% if bildirim.okunmadi %}
+      <form method="post" action="{{ url_for('bildirim_okundu', bildirim_id=bildirim.id) }}">
+        <button type="submit" class="ikincil-btn">Okundu</button>
+      </form>
+      {% endif %}
+      <form method="post" action="{{ url_for('bildirim_sil', bildirim_id=bildirim.id) }}">
+        <button type="submit" class="sil-btn">Sil</button>
+      </form>
+    </div>
+  </article>
+  {% else %}
+  <div class="favori-bos">
+    <span>✦</span>
+    <p>Henüz bildirim yok.</p>
+  </div>
+  {% endfor %}
+</section>
+{% endblock %}

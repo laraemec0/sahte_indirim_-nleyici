@@ -22,7 +22,7 @@ import json
 import time
 from dataclasses import dataclass
 from urllib import robotparser
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 
 from bs4 import BeautifulSoup
 
@@ -62,6 +62,7 @@ class KazimaSonucu:
     fiyat: float | None = None
     liste_fiyati: float | None = None
     para_birimi: str | None = None
+    image_url: str | None = None
     yontem: str | None = None       # jsonld | meta | css
     hata: str | None = None
 
@@ -208,9 +209,25 @@ def html_coz(html: str, url: str = "") -> KazimaSonucu:
     soup = BeautifulSoup(html, "html.parser")
     s = KazimaSonucu(url=url)
 
+    for secici in (
+        ('meta', {'property': 'og:image'}),
+        ('meta', {'name': 'twitter:image'}),
+    ):
+        etiket = soup.find(secici[0], attrs=secici[1])
+        if etiket and etiket.get("content"):
+            s.image_url = urljoin(url, etiket["content"].strip())
+            break
+
     # 1) JSON-LD
     for urun in _jsonld_urunleri(soup):
         s.ad = urun.get("name")
+        resim = urun.get("image")
+        if isinstance(resim, list):
+            resim = next((r for r in resim if isinstance(r, str)), None)
+        elif isinstance(resim, dict):
+            resim = resim.get("url") or resim.get("contentUrl")
+        if isinstance(resim, str) and resim.strip():
+            s.image_url = urljoin(url, resim.strip())
         teklif = urun.get("offers") or {}
         if isinstance(teklif, list):
             teklif = teklif[0] if teklif else {}
@@ -261,6 +278,12 @@ def html_coz(html: str, url: str = "") -> KazimaSonucu:
             deger = para_cevir(e.get_text())
             if deger and (s.fiyat is None or deger > s.fiyat):
                 s.liste_fiyati = deger
+    if s.image_url is None:
+        resim_etiketi = soup.select_one("img[src], img[data-src]")
+        if resim_etiketi:
+            resim_kaynagi = resim_etiketi.get("src") or resim_etiketi.get("data-src")
+            if resim_kaynagi and not resim_kaynagi.startswith("data:"):
+                s.image_url = urljoin(url, resim_kaynagi)
     # Genel yedek: <del>/<s> içindeki fiyat çoğu sitede üstü çizili fiyattır
     if s.liste_fiyati is None:
         e = soup.select_one("del, s, .old-price, .price-old, .original-price")

@@ -12,7 +12,11 @@
 <div class="bilgi">Veritabanı boş. Terminalde <code>python -m dedektif kur</code> komutunu çalıştırın.</div>
 {% endif %}
 
-<div class="iki-sutun">
+<div class="uc-sutun">
+  <section class="panel">
+    <h2>Karar dağılımı</h2>
+    <canvas id="kararGrafik" height="200"></canvas>
+  </section>
   <section class="panel">
     <h2>Kategorilere göre şüpheli + sahte oranı</h2>
     <canvas id="kategoriGrafik" height="200"></canvas>
@@ -37,7 +41,8 @@
   </section>
 </div>
 
-<section class="panel">
+<div class="panel-favori-duzeni">
+<section class="panel urun-paneli">
   <form class="filtre" method="get">
     <input name="q" placeholder="Ürün ara…" value="{{ secili.q or '' }}">
     <select name="karar"><option value="">Tüm kararlar</option>
@@ -46,23 +51,53 @@
     <select name="kategori"><option value="">Tüm kategoriler</option>
       {% for k in kategoriler %}<option {% if secili.kategori == k %}selected{% endif %}>{{ k }}</option>{% endfor %}
     </select>
+    <select name="sirala">
+      <option value="skor_desc" {% if secili.sirala == 'skor_desc' %}selected{% endif %}>Skor (yüksekten)</option>
+      <option value="iddia_desc" {% if secili.sirala == 'iddia_desc' %}selected{% endif %}>İddia edilen indirim %</option>
+      <option value="fiyat_asc" {% if secili.sirala == 'fiyat_asc' %}selected{% endif %}>Fiyat (artan)</option>
+      <option value="fiyat_desc" {% if secili.sirala == 'fiyat_desc' %}selected{% endif %}>Fiyat (azalan)</option>
+      <option value="ts_ml_desc" {% if secili.sirala == 'ts_ml_desc' %}selected{% endif %}>Zaman serisi ML</option>
+    </select>
     <button>Filtrele</button>
+    <a class="ikincil-btn" href="{{ url_for('anasayfa') }}">Temizle</a>
+    <a class="ikincil-btn" href="{{ url_for('anasayfa', indir='csv', **secili) }}">CSV İndir</a>
     <span class="soluk">{{ toplam }} ürün</span>
   </form>
   <table>
-    <thead><tr><th>Ürün</th><th>Kategori</th><th class="sag">Fiyat</th><th class="sag">Üstü çizili</th><th class="sag">İddia</th><th class="sag">Gerçek</th><th>Karar</th><th class="sag">Skor</th><th class="sag" title="Isolation Forest aykırılık skoru (Kaggle anlık verisi)">ML</th></tr></thead>
+    <thead><tr><th>Ürün</th><th>Kategori</th><th class="sag">Fiyat</th><th class="sag">Üstü çizili</th><th class="sag">İddia</th><th class="sag">Gerçek</th><th>Karar &amp; Kurallar</th><th class="sag">Skor</th><th class="sag" title="Isolation Forest anlık aykırılık skoru">ML</th><th class="sag" title="Zaman serisi ML skoru">TS ML</th></tr></thead>
     <tbody>
     {% for u, d in satirlar %}
       <tr>
-        <td><a href="{{ url_for('urun_detay', urun_id=u.id) }}">{{ u.ad[:70] }}</a></td>
+        <td>
+          <div class="urun-listesi-hucre">
+            <form method="post" action="{{ url_for('urun_favori', urun_id=u.id) }}" class="favori-formu">
+              <button type="submit" class="favori-yildiz {% if u.id in favori_ids %}aktif{% endif %}"
+                      title="{% if u.id in favori_ids %}Favorilerden çıkar{% else %}Favorilere ekle{% endif %}"
+                      aria-label="{% if u.id in favori_ids %}Favorilerden çıkar{% else %}Favorilere ekle{% endif %}">
+                {% if u.id in favori_ids %}★{% else %}☆{% endif %}
+              </button>
+            </form>
+            {% if u.image_url %}
+            <img class="urun-kucuk-resim" src="{{ u.image_url }}" alt="{{ u.ad }}" loading="lazy"
+                 onerror="this.onerror=null;this.src='/static/urun-gorselleri/diger.svg'">
+            {% else %}
+            <span class="urun-resim-yok" aria-hidden="true">📦</span>
+            {% endif %}
+            <a href="{{ url_for('urun_detay', urun_id=u.id) }}">{{ u.ad[:65] }}</a>
+          </div>
+        </td>
         <td>{{ u.kategori }}</td>
         <td class="sag">{{ d.fiyat|para(u.para_birimi) }}</td>
         <td class="sag cizili">{{ d.liste_fiyati|para(u.para_birimi) }}</td>
         <td class="sag">{% if d.iddia_oran is not none %}%{{ '%.0f'|format(d.iddia_oran) }}{% else %}-{% endif %}</td>
         <td class="sag">{% if d.gercek_oran is not none %}%{{ '%.0f'|format(d.gercek_oran) }}{% else %}-{% endif %}</td>
-        <td><span class="rozet {{ d.karar }}">{{ KARAR[d.karar] }}</span></td>
+        <td>
+          <span class="rozet {{ d.karar }}">{{ KARAR[d.karar] }}</span>
+          {% for k in d.kurallar_json|kurallar_coz %}<span class="kural-pil" title="{{ k.ad }}">{{ k.kod }}</span>{% endfor %}
+        </td>
         <td class="sag">{{ '%.0f'|format(d.skor) }}</td>
         <td class="sag">{{ '%.2f'|format(u.ml_aykirilik) if u.ml_aykirilik is not none else '-' }}</td>
+        <td class="sag">{{ '%.2f'|format(u.ts_ml_aykirilik) if u.ts_ml_aykirilik is not none else '-' }}</td>
       </tr>
     {% endfor %}
     </tbody>
@@ -70,11 +105,45 @@
   {% if sayfa_sayisi > 1 %}
   <div class="sayfalama">
     {% if sayfa > 1 %}<a href="{{ url_for('anasayfa', sayfa=sayfa - 1, **secili) }}">← Önceki</a>{% endif %}
-    <span>Sayfa {{ sayfa }} / {{ sayfa_sayisi }}</span>
+    {% for p in range(1, sayfa_sayisi + 1) %}
+      {% if p == sayfa %}<a class="aktif" href="{{ url_for('anasayfa', sayfa=p, **secili) }}">{{ p }}</a>
+      {% elif p <= 2 or p >= sayfa_sayisi - 1 or (p >= sayfa - 1 and p <= sayfa + 1) %}
+        <a href="{{ url_for('anasayfa', sayfa=p, **secili) }}">{{ p }}</a>
+      {% endif %}
+    {% endfor %}
     {% if sayfa < sayfa_sayisi %}<a href="{{ url_for('anasayfa', sayfa=sayfa + 1, **secili) }}">Sonraki →</a>{% endif %}
   </div>
   {% endif %}
 </section>
+<aside class="panel favori-paneli">
+  <div class="favori-baslik">
+    <h2>Favoriler</h2>
+    <span class="favori-sayi">{{ favoriler|length }}</span>
+  </div>
+  {% if favoriler %}
+  <ul class="favori-liste">
+    {% for f in favoriler %}
+    <li>
+      {% if f.image_url %}
+      <img src="{{ f.image_url }}" alt="{{ f.ad }}" onerror="this.onerror=null;this.src='/static/urun-gorselleri/diger.svg'">
+      {% else %}
+      <span class="favori-resim-yok">📦</span>
+      {% endif %}
+      <a href="{{ url_for('urun_detay', urun_id=f.id) }}">{{ f.ad[:42] }}</a>
+      <form method="post" action="{{ url_for('favori_sil', urun_id=f.id) }}">
+        <button type="submit" class="favori-kaldir" title="Favorilerden çıkar" aria-label="Favorilerden çıkar">★</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="favori-bos">
+    <span>☆</span>
+    <p>Henüz favori ürün yok.</p>
+  </div>
+  {% endif %}
+</aside>
+</div>
 {% endblock %}
 {% block betik %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -87,6 +156,20 @@ if (window.Chart && kat.length) {
             datasets: [{ label: 'Şüpheli + sahte (%)', data: kat.map(k => k.oran), backgroundColor: '#c2410c' }] },
     options: { indexAxis: 'y', plugins: { legend: { display: false } },
                scales: { x: { min: 0, max: 100, ticks: { callback: v => '%' + v } } } }
+  });
+}
+const kod = {{ (ozet.karar_kod or {})|tojson }};
+if (window.Chart && Object.keys(kod).length) {
+  new Chart(document.getElementById('kararGrafik'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Sahte indirim', 'Şüpheli', 'Gerçek indirim', 'Diğer'],
+      datasets: [{
+        data: [kod.sahte || 0, kod.supheli || 0, kod.gercek || 0, (kod.indirim_yok || 0) + (kod.veri_yetersiz || 0)],
+        backgroundColor: ['#b91c1c', '#d97706', '#15803d', '#9ca3af']
+      }]
+    },
+    options: { plugins: { legend: { position: 'bottom' } } }
   });
 }
 </script>

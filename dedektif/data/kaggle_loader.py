@@ -108,6 +108,12 @@ def kaggle_amazon_yukle(yol: str | Path, inr_try_kuru: float | None = None) -> p
         "puan": ham["rating"].map(sayi_cevir) if "rating" in ham else np.nan,
         "puan_sayisi": ham["rating_count"].map(sayi_cevir) if "rating_count" in ham else np.nan,
         "url": ham["product_link"] if "product_link" in ham else "",
+        "image_url": (
+            ham["image_link"] if "image_link" in ham
+            else ham["imgLink"] if "imgLink" in ham
+            else ham["image_url"] if "image_url" in ham
+            else ""
+        ),
     })
     kur = config.INR_TRY_KURU if inr_try_kuru is None else inr_try_kuru
     if kur and kur > 0:

@@ -1,51 +1,134 @@
 {% extends "base.html" %}
+{% block baslik %}İndirim Kontrol Et · İndirim Dedektifi{% endblock %}
 {% block icerik %}
 <h1>İndirim kontrol et</h1>
+<div class="sekmeler" id="sekmeler">
+  <button type="button" class="ikincil-btn {% if aktif_sekme == 'manuel' %}aktif{% endif %}" data-sekme="manuel">1) Fiyat Geçmişiyle Kontrol</button>
+  <button type="button" class="ikincil-btn {% if aktif_sekme == 'url' %}aktif{% endif %}" data-sekme="url">2) Ürün Sayfasını Takibe Al</button>
+  <button type="button" class="ikincil-btn {% if aktif_sekme == 'csv' %}aktif{% endif %}" data-sekme="csv">3) CSV Dosyası Yükle</button>
+</div>
+
 <div class="iki-sutun">
-  <section class="panel">
-    <h2>1) Fiyat geçmişiyle hızlı kontrol</h2>
-    <p class="soluk">Ürünün son günlerdeki fiyatlarını (eskiden yeniye, her satıra ya da virgülle bir fiyat) ve bugünkü kampanyayı girin.</p>
-    <form method="post" class="dikey">
-      <input type="hidden" name="tur" value="manuel">
-      <label>Geçmiş günlük fiyatlar (eskiden yeniye)
-        <textarea name="gecmis" rows="6" placeholder="800&#10;800&#10;820&#10;1200&#10;1200">{{ form.get('gecmis', '') }}</textarea></label>
-      <label>Bugünkü satış fiyatı <input name="fiyat" type="number" step="0.01" required value="{{ form.get('fiyat', '') }}"></label>
-      <label>Üstü çizili fiyat <input name="liste" type="number" step="0.01" required value="{{ form.get('liste', '') }}"></label>
-      <label>İndirim tarihi <input name="tarih" type="date" value="{{ form.get('tarih', '') }}"></label>
-      <label class="yatay"><input type="checkbox" name="cabuk" {% if form.get('cabuk') %}checked{% endif %}> Çabuk bozulan ürün (meyve-sebze)</label>
-      <button>Kontrol et</button>
-    </form>
-  </section>
+  <div>
+    <section class="panel sekme-panel {% if aktif_sekme != 'manuel' %}gizli{% endif %}" data-panel="manuel">
+      <h2>Fiyat geçmişiyle hızlı kontrol</h2>
+      <p class="soluk">Ürünün geçmiş günlük fiyatlarını (eskiden yeniye) ve bugünkü kampanyayı girin veya hazır örneklerden birini seçin.</p>
+      <div class="ornek-bar">
+        <button type="button" class="ikincil-btn" onclick="ornekDoldur('once_zam')">Örnek: Önce Zam Sonra İndirim</button>
+        <button type="button" class="ikincil-btn" onclick="ornekDoldur('durust')">Örnek: Dürüst İndirim</button>
+        <button type="button" class="ikincil-btn" onclick="ornekDoldur('hayali')">Örnek: Hayali Liste</button>
+      </div>
+      <form method="post" class="dikey yuklemeli-form">
+        <input type="hidden" name="tur" value="manuel">
+        <label>Geçmiş günlük fiyatlar (eskiden yeniye)
+          <textarea id="gecmisAlan" name="gecmis" rows="6" placeholder="800&#10;800&#10;820&#10;1200&#10;1200">{{ form.get('gecmis', '') }}</textarea></label>
+        <label>Bugünkü satış fiyatı <input id="fiyatAlan" name="fiyat" type="number" step="0.01" required value="{{ form.get('fiyat', '') }}"></label>
+        <label>Üstü çizili fiyat <input id="listeAlan" name="liste" type="number" step="0.01" required value="{{ form.get('liste', '') }}"></label>
+        <label>İndirim tarihi <input id="tarihAlan" name="tarih" type="date" value="{{ form.get('tarih', '') }}"></label>
+        <label class="yatay"><input type="checkbox" name="cabuk" {% if form.get('cabuk') %}checked{% endif %}> Çabuk bozulan ürün (meyve-sebze)</label>
+        <button type="submit">Kontrol et</button>
+      </form>
+    </section>
+
+    <section class="panel sekme-panel {% if aktif_sekme != 'url' %}gizli{% endif %}" data-panel="url">
+      <h2>Ürün sayfasını takibe al</h2>
+      <p class="soluk">Sayfadaki standart ürün verisinden (JSON-LD, meta, gömülü JSON veya TR seçicileri) fiyatı okur. <code>robots.txt</code>'ye uyar.</p>
+      <form method="post" class="dikey yuklemeli-form">
+        <input type="hidden" name="tur" value="url">
+        <label>Ürün URL'si <input name="url" type="url" required placeholder="https://…"></label>
+        <button type="submit">Kazı ve takibe al</button>
+      </form>
+    </section>
+
+    <section class="panel sekme-panel {% if aktif_sekme != 'csv' %}gizli{% endif %}" data-panel="csv">
+      <h2>CSV dosyası yükle (Kaggle / toplu veri)</h2>
+      <p class="soluk">Amazon Sales Dataset biçimindeki (<code>product_id, product_name, category, discounted_price, actual_price</code>) bir CSV dosyasını yükleyip analiz edebilirsiniz.</p>
+      <form method="post" enctype="multipart/form-data" class="dikey yuklemeli-form">
+        <input type="hidden" name="tur" value="csv">
+        <input type="file" name="dosya" accept=".csv" required>
+        <label class="yatay"><input type="checkbox" name="simule_et" checked> 90 günlük geçmiş simüle et</label>
+        <button type="submit">CSV Yükle ve Analiz Et</button>
+      </form>
+    </section>
+  </div>
+
   <section class="panel">
     {% if sonuc %}
-      <h2>Sonuç</h2>
+      <h2>Kontrol Sonucu</h2>
       <span class="rozet {{ sonuc.karar }} buyuk">{{ KARAR[sonuc.karar] }}</span>
       <p>Şüphe skoru <b>{{ '%.0f'|format(sonuc.skor) }}</b>/100</p>
-      <table class="kucuk">
+      <div class="skor-bar-dis"><div class="skor-bar-ic {{ sonuc.karar }}" style="width: {{ [sonuc.skor, 100]|min }}%"></div></div>
+      <table class="kucuk" style="margin-top: 12px;">
         <tr><td>İddia edilen indirim</td><td class="sag">%{{ '%.1f'|format(sonuc.iddia_oran or 0) }}</td></tr>
         <tr><td>Yasal referans fiyat {% if sonuc.pencere_gun %}(son {{ sonuc.pencere_gun }} gün){% else %}(bir önceki fiyat){% endif %}</td><td class="sag">{{ sonuc.referans_fiyat|para }}</td></tr>
         <tr><td>Gerçek indirim</td><td class="sag">{% if sonuc.gercek_oran is not none %}%{{ '%.1f'|format(sonuc.gercek_oran) }}{% else %}-{% endif %}</td></tr>
       </table>
-      {% if sonuc.kurallar %}<ul class="gerekce">{% for k in sonuc.kurallar %}<li><b>{{ k.kod }} · {{ k.ad }}</b><br>{{ k.aciklama }}</li>{% endfor %}</ul>{% endif %}
+      {% if sonuc.kurallar %}<ul class="gerekce">{% for k in sonuc.kurallar %}<li><b>{{ k.kod }} · {{ k.ad }} (+{{ '%.0f'|format(k.puan) }})</b><br>{{ k.aciklama }}</li>{% endfor %}</ul>{% endif %}
+      {% if grafik_veri %}<canvas id="miniGrafik" height="140" style="margin-top: 14px;"></canvas>{% endif %}
     {% else %}
-      <h2>2) Ürün sayfasını takibe al</h2>
-      <p class="soluk">Sayfadaki standart ürün verisinden (JSON-LD / meta etiketleri) fiyatı okur. robots.txt'ye uyar. Geçmiş biriktirmek için her gün tekrar çalıştırın: <code>python -m dedektif takip URL</code></p>
-      <form method="post" class="dikey">
-        <input type="hidden" name="tur" value="url">
-        <label>Ürün URL'si <input name="url" type="url" required placeholder="https://…"></label>
-        <button>Kazı ve takibe al</button>
-      </form>
+      <h2>Nasıl çalışır?</h2>
+      <p class="soluk">Sol taraftaki sekmelerden geçmiş fiyatları manuel girerek anında test yapabilir, canlı bir e-ticaret ürün bağlantısını günlük takibe alabilir ya da toplu CSV yükleyebilirsiniz.</p>
+      <ul class="gerekce">
+        <li><b>01.08.2026 öncesi:</b> Son 30 günün en düşük fiyatı esas alınır.</li>
+        <li><b>01.08.2026 ve sonrası:</b> Son 10 günün en düşük fiyatı esas alınır.</li>
+        <li><b>Çabuk bozulan mallar:</b> Bir önceki satış fiyatı referans alınır.</li>
+      </ul>
     {% endif %}
   </section>
 </div>
-<section class="panel">
-  <h2>3) CSV dosyası yükle (Kaggle / toplu veri)</h2>
-  <p class="soluk">Amazon Sales Dataset biçimindeki (<code>product_id, product_name, category, discounted_price, actual_price</code>) bir CSV dosyasını yükleyip doğrudan analiz edebilirsiniz.</p>
-  <form method="post" enctype="multipart/form-data" class="filtre">
-    <input type="hidden" name="tur" value="csv">
-    <input type="file" name="dosya" accept=".csv" required>
-    <label class="yatay"><input type="checkbox" name="simule_et" checked> 90 günlük geçmiş simüle et</label>
-    <button>CSV Yükle ve Analiz Et</button>
-  </form>
-</section>
+{% endblock %}
+{% block betik %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+document.querySelectorAll('#sekmeler button').forEach(btn => {
+  btn.onclick = () => {
+    const ad = btn.dataset.sekme;
+    document.querySelectorAll('#sekmeler button').forEach(b => b.classList.toggle('aktif', b === btn));
+    document.querySelectorAll('.sekme-panel').forEach(p => p.classList.toggle('gizli', p.dataset.panel !== ad));
+  };
+});
+function ornekDoldur(tur) {
+  const g = document.getElementById('gecmisAlan');
+  const f = document.getElementById('fiyatAlan');
+  const l = document.getElementById('listeAlan');
+  const t = document.getElementById('tarihAlan');
+  t.value = '2026-12-10';
+  if (tur === 'once_zam') {
+    g.value = Array(15).fill(500).concat(Array(5).fill(1000)).join('\n');
+    f.value = '500';
+    l.value = '1000';
+  } else if (tur === 'durust') {
+    g.value = Array(20).fill(1000).join('\n');
+    f.value = '700';
+    l.value = '1000';
+  } else if (tur === 'hayali') {
+    g.value = Array(15).fill(450).join('\n');
+    f.value = '450';
+    l.value = '1000';
+  }
+}
+document.querySelectorAll('.yuklemeli-form').forEach(frm => {
+  frm.addEventListener('submit', () => {
+    const btn = frm.querySelector('button[type="submit"]');
+    if (btn) { btn.disabled = true; btn.textContent = 'İşleniyor…'; }
+  });
+});
+{% if grafik_veri %}
+const mg = {{ grafik_veri|tojson }};
+if (window.Chart && mg) {
+  new Chart(document.getElementById('miniGrafik'), {
+    type: 'line',
+    data: {
+      labels: mg.tarihler,
+      datasets: [
+        { label: 'Satış fiyatı', data: mg.fiyat, borderColor: '#1d4ed8', borderWidth: 2, tension: 0 },
+        { label: 'Üstü çizili', data: mg.liste, borderColor: '#9ca3af', borderDash: [5, 4], borderWidth: 1.5 },
+        { label: 'Yasal referans', data: mg.referans, borderColor: '#15803d', borderWidth: 1.5, pointRadius: 0 }
+      ]
+    },
+    options: { scales: { y: { beginAtZero: false } } }
+  });
+}
+{% endif %}
+</script>
 {% endblock %}

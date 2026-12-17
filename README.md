@@ -38,6 +38,22 @@ E-posta göndermek için ortam değişkenleri: `SMTP_SUNUCU`, `SMTP_PORT`, `SMTP
 `SMTP_SIFRE` (Gmail için "uygulama şifresi"). Ayarlı değilse bildirimler `data/giden_kutusu/`
 klasörüne dosya olarak yazılır.
 
+Gerçek doğrulama e-postası için proje kökündeki `.env.example` dosyasını `.env` olarak
+kopyalayın, SMTP bilgilerini doldurun ve uygulamayı yeniden başlatın:
+
+```powershell
+Copy-Item .env.example .env
+python -m dedektif web
+```
+
+Doğrulama e-postasındaki bağlantı, uygulamanın çalıştığı adresi kullanır. E-postayı
+başka cihazdan açacaksanız `.env` içindeki `DEDEKTIF_PUBLIC_URL` değerini uygulamanın
+erişilebilir HTTPS adresiyle ayarlayın (ör. `https://ornek.com`). Yerel kullanımda
+uygulamayı çalışır durumda tutun ve bağlantıyı aynı bilgisayarda açın.
+
+E-postadaki onay ve ret düğmeleri bağlantıya tıklanınca işlemi doğrudan tamamlar.
+Bazı e-posta güvenlik tarayıcıları bağlantıları otomatik açarak bu işlemi tetikleyebilir.
+
 ---
 
 ## 2. Mimari şema ↔ kod eşleşmesi

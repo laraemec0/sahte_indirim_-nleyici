@@ -1,22 +1,24 @@
 {% extends "base.html" %}
+{% block baslik %}Uyarılar · İndirim Dedektifi{% endblock %}
 {% block icerik %}
-<h1>Uyarılar</h1>
-<div class="iki-sutun">
-  <section class="panel">
-    <h2>Tüm ürünler için abone ol</h2>
-    <form method="post" class="dikey">
-      <label>E-posta <input name="eposta" type="email" required></label>
-      <label>Şüphe skoru eşiği <input name="min_skor" type="number" value="60" min="0" max="100"></label>
-      <button>Abone ol</button>
-    </form>
-    <p class="soluk">SMTP ayarlı değilse bildirimler <code>data/giden_kutusu/</code> klasörüne dosya olarak yazılır.</p>
-  </section>
-  <section class="panel">
-    <h2>Aboneler ({{ aboneler|length }})</h2>
-    <ul class="aboneler-liste">{% for a in aboneler %}<li><span>{{ a.eposta }} · {% if a.urun_id %}ürün #{{ a.urun_id }}{% else %}tüm ürünler{% endif %} · eşik {{ '%.0f'|format(a.min_skor) }}{% if a.hedef_fiyat %} · hedef {{ a.hedef_fiyat|para }}{% endif %}</span><form method="post" action="{{ url_for('abonelik_sil', abonelik_id=a.id) }}" class="satir-ici"><button type="submit" class="sil-btn">Sil</button></form></li>{% else %}<li class="soluk">Henüz abone yok.</li>{% endfor %}</ul>
-  </section>
+<div class="rapor-ust">
+  <h1>Uyarılar</h1>
+  <form method="post" action="{{ url_for('uyarilari_tara') }}">
+    <button type="submit">Uyarıları Şimdi Tara &amp; Gönder</button>
+  </form>
 </div>
 <section class="panel">
+  <form method="get" class="filtre">
+    <select name="tur">
+      <option value="">Tüm uyarı türleri</option>
+      <option value="sahte_indirim" {% if secili_tur == 'sahte_indirim' %}selected{% endif %}>Sahte indirim</option>
+      <option value="fiyat_hatasi" {% if secili_tur == 'fiyat_hatasi' %}selected{% endif %}>Fiyat hatası</option>
+      <option value="hedef_fiyat" {% if secili_tur == 'hedef_fiyat' %}selected{% endif %}>Hedef fiyat</option>
+    </select>
+    <button>Filtrele</button>
+    <a class="ikincil-btn" href="{{ url_for('uyarilar') }}">Temizle</a>
+    <span class="soluk">{{ liste|length }} uyarı</span>
+  </form>
   <table>
     <thead><tr><th>Tarih</th><th>Tür</th><th>Ürün</th><th>Mesaj</th><th>Gönderildi</th></tr></thead>
     <tbody>

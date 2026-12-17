@@ -40,6 +40,7 @@ class Urun(Base):
     barkod: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)  # çoklu satıcı eşleştirme
     cabuk_bozulur: Mapped[bool] = mapped_column(Boolean, default=False)  # meyve-sebze kuralı için
     url: Mapped[str | None] = mapped_column(String(1000), nullable=True)
+    image_url: Mapped[str | None] = mapped_column(String(1000), nullable=True)
     para_birimi: Mapped[str] = mapped_column(String(5), default="₺")
     puan: Mapped[float | None] = mapped_column(Float, nullable=True)         # müşteri puanı (1-5)
     puan_sayisi: Mapped[int | None] = mapped_column(Integer, nullable=True)
@@ -98,6 +99,26 @@ class Abonelik(Base):
     urun_id: Mapped[int | None] = mapped_column(ForeignKey("urun.id"), nullable=True)  # None = tüm ürünler
     min_skor: Mapped[float] = mapped_column(Float, default=60)
     hedef_fiyat: Mapped[float | None] = mapped_column(Float, nullable=True)  # "bu fiyatın altına inince haber ver"
+    dogrulanmis: Mapped[bool] = mapped_column(Boolean, default=True)
+    dogrulama_token: Mapped[str | None] = mapped_column(String(128), nullable=True)
+
+
+class Favori(Base):
+    __tablename__ = "favori"
+    __table_args__ = (UniqueConstraint("urun_id"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    urun_id: Mapped[int] = mapped_column(ForeignKey("urun.id", ondelete="CASCADE"), unique=True, index=True)
+
+
+class Bildirim(Base):
+    __tablename__ = "uygulama_bildirimi"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    urun_id: Mapped[int | None] = mapped_column(ForeignKey("urun.id", ondelete="CASCADE"), nullable=True, index=True)
+    tur: Mapped[str] = mapped_column(String(30))  # favori_eklendi | favori_cikarildi | fiyat_degisti
+    baslik: Mapped[str] = mapped_column(String(200))
+    mesaj: Mapped[str] = mapped_column(Text)
+    okunmadi: Mapped[bool] = mapped_column(Boolean, default=True)
+    olusturma: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
 
 
 class Uyari(Base):

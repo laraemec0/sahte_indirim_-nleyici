@@ -30,15 +30,48 @@ def tablolari_olustur(sifirla: bool = False, url: str | None = None):
         Base.metadata.drop_all(motor)
     Base.metadata.create_all(motor)
     # Mevcut SQLite veritabanlarında yeni eklenen sütunları güvenli biçimde tamamla
-    mevcut_sutunlar = {c["name"] for c in inspect(motor).get_columns("urun")}
-    eksikler = [
+    urun_sutunlari = {c["name"] for c in inspect(motor).get_columns("urun")}
+    urun_eksikler = [
         ("barkod", "VARCHAR(64)"),
         ("ts_ml_aykirilik", "FLOAT"),
+        ("image_url", "VARCHAR(1000)"),
     ]
     with motor.begin() as baglanti:
-        for ad, tip in eksikler:
-            if ad not in mevcut_sutunlar:
+        for ad, tip in urun_eksikler:
+            if ad not in urun_sutunlari:
                 baglanti.execute(text(f"ALTER TABLE urun ADD COLUMN {ad} {tip}"))
+        abonelik_sutunlari = {c["name"] for c in inspect(motor).get_columns("abonelik")}
+        for ad, tip in [
+            ("dogrulanmis", "BOOLEAN DEFAULT 1"),
+            ("dogrulama_token", "VARCHAR(128)"),
+        ]:
+            if ad not in abonelik_sutunlari:
+                baglanti.execute(text(f"ALTER TABLE abonelik ADD COLUMN {ad} {tip}"))
+
+        kategori_dosyalari = (
+            ("elektronik", ("elektronik", "electronics")),
+            ("bilgisayar", ("bilgisayar", "computer")),
+            ("ev", ("ev", "home")),
+            ("ofis", ("ofis", "office")),
+            ("saglik", ("sağlık", "health")),
+            ("oyuncak", ("oyuncak", "toy")),
+        )
+        urunler = baglanti.execute(text(
+            "SELECT id, kategori, image_url FROM urun"
+        )).mappings().all()
+        for urun in urunler:
+            if urun["image_url"]:
+                continue
+            kategori = (urun["kategori"] or "").lower()
+            dosya = "diger"
+            for aday_dosya, anahtarlar in kategori_dosyalari:
+                if any(anahtar in kategori for anahtar in anahtarlar):
+                    dosya = aday_dosya
+                    break
+            baglanti.execute(
+                text("UPDATE urun SET image_url=:resim WHERE id=:id"),
+                {"resim": f"/static/urun-gorselleri/{dosya}.svg", "id": urun["id"]},
+            )
 
 
 @contextmanager
