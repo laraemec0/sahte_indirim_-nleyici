@@ -115,6 +115,9 @@ def rapor_yaz(ek_bilgi: dict | None = None) -> str:
              f"_Oluşturulma: {zaman:%d.%m.%Y %H:%M}_", ""]
     if ek_bilgi:
         satir += [f"**Veri kaynağı:** {ek_bilgi.get('kaynak', '-')}", ""]
+        satir += [f"**Ürün sayısı:** {ek_bilgi.get('urun_sayisi', '-')}",
+                  f"**Rastgele tohum:** {ek_bilgi.get('tohum', '-')}",
+                  f"**Simülasyon gün sayısı:** {ek_bilgi.get('simulasyon_gun_sayisi', 'Yok')}", ""]
         if ek_bilgi.get("dogrulama"):
             satir += ["## Veri doğrulama", "```", ek_bilgi["dogrulama"].ozet(), "```", ""]
     satir += ["## Genel durum (her ürünün son günü)",

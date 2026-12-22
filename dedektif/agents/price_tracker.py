@@ -87,7 +87,14 @@ class PriceTrackerAgent:
                     s.add(FiyatNoktasi(urun_id=u.id, tarih=bitis, fiyat=r.fiyat,
                                        liste_fiyati=r.liste_fiyati, kaynak="kaggle"))
         self.log(f"[{self.ad}] {len(df)} ürün kaydedildi. Senaryolar: {senaryo_sayac or '-'}")
-        return {"kaynak": kaynak, "urun_sayisi": len(df), "dogrulama": rapor, "senaryolar": senaryo_sayac}
+        return {
+            "kaynak": kaynak,
+            "urun_sayisi": len(df),
+            "tohum": config.RASTGELE_TOHUM,
+            "simulasyon_gun_sayisi": config.SIMULASYON_GUN_SAYISI if simule_et else None,
+            "dogrulama": rapor,
+            "senaryolar": senaryo_sayac,
+        }
 
     # ------------------------------------------------------------------
     def url_takip_et(self, url: str, selenium_kullan: bool = False, tarih: date | None = None) -> dict:

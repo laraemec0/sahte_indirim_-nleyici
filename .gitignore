@@ -25,6 +25,7 @@ data/amazon.csv
 # Ortam değişkenleri ve gizli anahtarlar
 .env
 .env.*
+!.env.example
 
 # IDE ve işletim sistemi dosyaları
 .vscode/

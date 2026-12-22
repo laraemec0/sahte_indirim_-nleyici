@@ -11,7 +11,12 @@
   },
   "content_scripts": [
     {
-      "matches": ["http://*/*", "https://*/*"],
+      "matches": [
+        "*://www.trendyol.com/*",
+        "*://www.hepsiburada.com/*",
+        "*://www.n11.com/*",
+        "*://www.amazon.com.tr/*"
+      ],
       "js": ["content.js"],
       "run_at": "document_idle"
     }

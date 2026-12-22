@@ -138,7 +138,11 @@ def _fiyat_listesi_coz(metin: str) -> list[float]:
 def uygulama_olustur() -> Flask:
     tablolari_olustur()
     app = Flask(__name__)
-    app.secret_key = os.getenv("DEDEKTIF_SECRET_KEY", "dev-degistirin-indirim-dedektifi")
+    app.secret_key = os.getenv("DEDEKTIF_SECRET_KEY")
+    if not app.secret_key:
+        app.secret_key = secrets.token_hex(32)
+        print("UYARI: DEDEKTIF_SECRET_KEY tanimli degil; oturum icin rastgele anahtar uretildi.")
+        print("Yayinda bu uygulamayi calistirmadan once DEDEKTIF_SECRET_KEY ortaml degiskenini ayarlayin.")
     app.jinja_env.globals.update(KARAR=KARAR_ETIKETLERI)
     favoriler = FavoriServisi()
     asistan_servisi = BasitAsistanServisi()
@@ -653,4 +657,4 @@ def uygulama_olustur() -> Flask:
 
 
 if __name__ == "__main__":
-    uygulama_olustur().run(debug=True)
+    uygulama_olustur().run(debug=False)

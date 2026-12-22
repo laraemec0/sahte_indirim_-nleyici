@@ -14,7 +14,7 @@ kullanıcıya bildirim gönderen çok katmanlı (ajan tabanlı) bir sistem.
 pip install -r requirements.txt
 python -m dedektif kur        # veriyi yükle, analiz et, rapor üret (~5 sn)
 python -m dedektif web        # http://127.0.0.1:5000 adresini tarayıcıda açın
-python -m pytest -q           # 19 otomatik test
+python -m pytest -q           # otomatik testler
 ```
 
 **Gerçek Kaggle verisiyle çalıştırmak için:** kaggle.com'da *Amazon Sales Dataset*
@@ -62,10 +62,10 @@ Bazı e-posta güvenlik tarayıcıları bağlantıları otomatik açarak bu işl
 |---|---|---|
 | **Channels** | Web tarayıcı arayüzü | `web/app.py`, `web/templates/` |
 | | Mobil uygulama / fiyat karşılaştırma API'si | `web/app.py` → `/api/...` uç noktaları |
-| **Agent Layer** | Price Tracker Agent'ı | `dedektif/agents/price_tracker.py` |
+| **Workflow/Agent Layer** | Price Tracker modülü (sıralı iş akışı adımı) | `dedektif/agents/price_tracker.py` |
 | | Trend Analysis Agent'ı | `dedektif/agents/trend_analysis.py` |
-| | Notification Agent'ı | `dedektif/agents/notification.py` |
-| | (ajanları sırayla çalıştıran) | `dedektif/agents/orchestrator.py` |
+| | Notification modülü (sıralı iş akışı adımı) | `dedektif/agents/notification.py` |
+| | İş akışı adımlarını sırayla çağıran orkestratör | `dedektif/agents/orchestrator.py` |
 | **Workflow Layer** | Web Scraping Modülü — *veriyi çeker* | `dedektif/workflow/scraping.py` |
 | | Veri Doğrulama Modülü — *hatalı veriyi eler* | `dedektif/workflow/validation.py` |
 | | Anomali Tespiti Modülü — *şüpheli fiyatı bulur* | `dedektif/workflow/anomaly.py` |
@@ -110,7 +110,8 @@ Ek olarak:
   (aykırı değere dayanıklı) z-skor ile bulunur. Fiyat hatası olabileceği için ayrı uyarı üretir.
 - **Makine öğrenmesi (Isolation Forest):** Fiyat geçmişi olmayan Kaggle anlık verisinde,
   kategorisine göre sıra dışı indirim oranlarını işaretler (tablodaki "ML" sütunu). Bu bir
-  kanıt değil, "incelenmeye değer" sinyalidir.
+  kanıt değil, "incelenmeye değer" sinyalidir. Kesitsel ve zaman serisi Isolation Forest
+  sinyalleri raporda kural kararlarıyla birlikte ele alınır; tek başına sahte karar üretmez.
 
 ### 3.3 Önemli bulgu: yasal boşluk
 `uzun_once_zam` senaryosunda fiyat kampanyadan **14–20 gün önce** şişirilir. 10 günlük yeni kurala
@@ -174,6 +175,14 @@ Her ürüne bilinen bir senaryo atanır; böylece tespitin doğruluğu ölçüle
   özel seçiciler `SITE_SECICILERI` sözlüğüne eklenmelidir.
 - Sistem hukuki bir karar vermez; "yönetmeliğe göre şüpheli" sinyali üretir.
 - Sistemdeki tüm fiyatlar ve örnek veriler Türk Lirası (₺) cinsindendir (Kaggle veri seti yüklendiğinde de para birimi `₺` olarak gösterilir).
+
+### Bilinen sınırlılıklar
+- Başarı ölçümleri sentetik fiyat geçmişlerine dayanır; henüz bağımsız gerçek-vaka doğrulaması yoktur.
+- Gerçek veri toplama minimum 20–30 ürün ve en az 2 hafta gerektirir; kullanım koşullarına izin vermeyen sitelerden veri toplanmaz.
+- SMS bildirimi şu an yalnızca dosya çıktısı üreten iskelet sağlayıcıdır; canlı SMS sağlayıcısı için HTTP entegrasyonu gerekir.
+- Mobil uygulama bulunmamaktadır; mobil istemciler JSON API uçlarını kullanabilir.
+- Geleceğe yönelik tahmin henüz doğrusal eğim ve oynaklık analiziyle sınırlıdır; gerçek fiyat tahmin modeli değildir.
+- "Ajan" terimleri, kendi başına karar veren bağımsız AI ajanlarını değil, orkestratörün sırayla çağırdığı modülleri ifade eder.
 
 ## 7. Proje yapısı
 ```

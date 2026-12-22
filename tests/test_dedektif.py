@@ -136,6 +136,19 @@ def test_hayali_liste_fiyati():
     d = degerlendir(seri)
     assert d.karar == "sahte" and {k.kod for k in d.kurallar} == {"K3", "K4"}
 
+def test_kalici_zam_sahte_uyari_vermez():
+    seri = seri_yap([100] * 40 + [120] * 25, [(108, 120)])
+    d = degerlendir(seri)
+    assert "K2" not in {k.kod for k in d.kurallar}
+
+def test_k3_eksik_gozlem_veri_yetersiz():
+    seri = [Gozlem(BUGUN - timedelta(days=60), 100, None),
+            Gozlem(BUGUN - timedelta(days=30), 100, None),
+            Gozlem(BUGUN - timedelta(days=2), 90, 120),
+            Gozlem(BUGUN, 90, 120)]
+    d = degerlendir(seri)
+    assert "K3-DATA" in {k.kod for k in d.kurallar}
+
 
 def test_cabuk_bozulan_mal_onceki_fiyat():
     d = degerlendir(seri_yap([30] * 10 + [25], [(20, 30)]), cabuk_bozulur=True)

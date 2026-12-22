@@ -94,6 +94,11 @@ def ablation_calistir(
             "# İndirim Dedektifi — Parametre Duyarlılık (Ablation) Analizi",
             f"_Oluşturulma: {zaman:%d.%m.%Y %H:%M}_",
             "",
+            "**Veri türü:** Veritabanındaki etkin fiyat serileri",
+            f"**Rastgele tohum:** {config.RASTGELE_TOHUM}",
+            f"**Ürün sayısı:** {len(veriler)}",
+            f"**Ürün-gözlem sayısı:** {sum(len(seri) for _, seri, _ in veriler)}",
+            "",
             "| ZAM_ESIGI | SUREKLI_INDIRIM_ORANI | SAHTE_ESIGI | Precision | Recall | F1 | Olgun F1 (30+ gün) |",
             "|---|---|---|---|---|---|---|",
         ]

@@ -176,21 +176,41 @@ def degerlendir(
         tepe = max(x.fiyat for x in yakin)
         artis = tepe / normal - 1
         if artis >= config.ZAM_ESIGI and g.liste_fiyati >= tepe * 0.98:
-            d.kurallar.append(KuralSonucu(
-                "K2", "Önce zam sonra indirim", 40,
-                f"Kampanyadan önceki 3 haftada fiyat {tr_sayi(normal)} seviyesinden {tr_sayi(tepe)} seviyesine "
-                f"(%{artis * 100:.0f}) çıkarılmış ve bu şişirilmiş fiyat üstü çizili fiyat olarak gösterilmiş."))
+            yuksek = [x for x in yakin if x.fiyat >= normal * (1 + config.ZAM_ESIGI)]
+            zam_kalici = bool(yuksek) and (
+                (yakin[-1].tarih - yuksek[0].tarih).days >= 21
+                or (g.tarih - yuksek[0].tarih).days >= 21
+            )
+            if zam_kalici:
+                d.kurallar.append(KuralSonucu(
+                    "K2-BILGI", "Kalıcı fiyat artışı ayrı değerlendirme", 0,
+                    f"Fiyat en az 21 gün yüksek kalmış ({tr_sayi(normal)} -> "
+                    f"{tr_sayi(tepe)}). Kampanya fiyatı ({tr_sayi(g.fiyat)}) "
+                    "kalıcı zam taktiğinin kısa süreli manipülasyonu olarak işaretlenmedi."))
+            else:
+                d.kurallar.append(KuralSonucu(
+                    "K2", "Önce zam sonra indirim", 40,
+                    f"Kampanyadan önceki 3 haftada fiyat {tr_sayi(normal)} seviyesinden {tr_sayi(tepe)} seviyesine "
+                    f"(%{artis * 100:.0f}) çıkarılmış ve bu şişirilmiş fiyat üstü çizili fiyat olarak gösterilmiş."))
 
     # --- K3: Sürekli indirim ------------------------------------------------
     son60 = _aralik(seri, g.tarih - timedelta(days=config.SUREKLI_INDIRIM_PENCERESI_GUN - 1),
                     g.tarih + timedelta(days=1))
-    if len(son60) >= 30:
+    if son60:
+        gozlenen_gun = len({x.tarih for x in son60})
+        beklenen_gun = config.SUREKLI_INDIRIM_PENCERESI_GUN
+        gozlem_orani = gozlenen_gun / beklenen_gun
         indirimli_gun = sum(1 for x in son60 if x.liste_fiyati is not None)
-        pay = indirimli_gun / len(son60)
-        if pay >= config.SUREKLI_INDIRIM_ORANI:
+        indirim_pay = indirimli_gun / gozlenen_gun if gozlenen_gun else 0
+        if gozlem_orani < 0.50:
+            d.kurallar.append(KuralSonucu(
+                "K3-DATA", "Veri yetersizliği uyarısı", 0,
+                f"Son 60 günlük pencerenin yalnızca %{gozlem_orani * 100:.0f}'ında gözlem "
+                "bulunuyor; sürekli indirim kararı güvenilir değil."))
+        elif indirim_pay >= config.SUREKLI_INDIRIM_ORANI:
             d.kurallar.append(KuralSonucu(
                 "K3", "Sürekli indirim", 30,
-                f"Son {len(son60)} günün {indirimli_gun}'ünde (%{pay * 100:.0f}) indirim gösterilmiş. "
+                f"Gözlenen {gozlenen_gun} günün {indirimli_gun}'ünde (%{indirim_pay * 100:.0f}) indirim gösterilmiş. "
                 f"Sürekli 'indirimde' olan bir ürünün asıl fiyatı indirimli fiyattır."))
 
     # --- K4: Hayali liste fiyatı -------------------------------------------

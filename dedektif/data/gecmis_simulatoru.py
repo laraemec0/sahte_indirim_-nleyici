@@ -68,9 +68,9 @@ def gecmis_uret(indirimli: float, liste: float, bitis: date, gun_sayisi: int,
         satirlar[-1]["fiyat"] = indirimli
         return senaryo, satirlar
 
-    kampanya = rnd.randint(3, 21) if senaryo in {"durust", "fiyat_hatasi"} else rnd.randint(3, 8)
-    taban = indirimli * rnd.uniform(1.0, 1.08)  # önce-zam senaryolarında "normal" fiyat
-    zam_suresi = rnd.randint(4, 8) if senaryo == "kisa_once_zam" else rnd.randint(14, 20)
+    kampanya = rnd.randint(1, 21) if senaryo in {"durust", "fiyat_hatasi"} else rnd.randint(1, 30)
+    taban = indirimli * rnd.uniform(1.0, 1.12)
+    zam_suresi = rnd.randint(1, 40)
     hata_gunu = rnd.randint(10, gun_sayisi - kampanya - 5)
 
     for i, g in enumerate(gunler):
@@ -86,11 +86,18 @@ def gecmis_uret(indirimli: float, liste: float, bitis: date, gun_sayisi: int,
             if kampanyada:
                 satirlar.append(dict(tarih=g, fiyat=indirimli, liste_fiyati=liste, sahte_etiketi=True))
             elif kalan <= kampanya + zam_suresi:
-                satirlar.append(dict(tarih=g, fiyat=liste, liste_fiyati=None, sahte_etiketi=False))
+                zam_orani = rnd.uniform(0.05, 0.40)
+                yuksek_fiyat = taban * (1 + zam_orani)
+                satirlar.append(dict(tarih=g, fiyat=_gurultu(rnd, yuksek_fiyat, 0.20, 0.05),
+                                     liste_fiyati=None, sahte_etiketi=False))
             else:
-                satirlar.append(dict(tarih=g, fiyat=_gurultu(rnd, taban), liste_fiyati=None, sahte_etiketi=False))
+                satirlar.append(dict(tarih=g, fiyat=_gurultu(rnd, taban, 0.20, 0.05),
+                                     liste_fiyati=None, sahte_etiketi=False))
         elif senaryo == "hayali_liste":
             satirlar.append(dict(tarih=g, fiyat=_gurultu(rnd, indirimli, 0.1, 0.03),
                                  liste_fiyati=liste, sahte_etiketi=True))
     satirlar[-1]["fiyat"] = indirimli  # son gün = Kaggle'daki anlık değer
+    if rnd.random() < 0.25:
+        silinecekler = set(rnd.sample(range(max(0, gun_sayisi - 60), gun_sayisi), k=rnd.randint(1, 8)))
+        satirlar = [x for i, x in enumerate(satirlar) if i not in silinecekler]
     return senaryo, satirlar
